@@ -1,0 +1,32 @@
+# private planning notes (local only)
+journey.md
+
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+dist/
+cdk.out/
+*.tsbuildinfo
+next-env.d.ts
+
+# tooling caches and state
+.turbo/
+.localstack/
+coverage/
+playwright-report/
+test-results/
+
+# env files: keep the example only
+.env*
+!.env.example
+
+# keys
+*.pem
+*.key
+
+# os / editor
+.DS_Store
+Thumbs.db
