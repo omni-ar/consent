@@ -1,7 +1,7 @@
 import { ConsentEvent } from "@consent/contracts";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { PurposeLedger } from "../components/PurposeLedger";
+import { PrivacyCentre } from "../components/PrivacyCentre";
 import { currentConsent } from "../lib/consent-state";
 import { CUSTOMER, notice } from "../lib/fixtures/notice";
 import seed from "../lib/fixtures/seed-events.json";
@@ -24,11 +24,14 @@ const events = seed.events.map((e) => ConsentEvent.parse(e));
 export default function PrivacyCentrePage() {
   const purposeIds = notice.purposes.map((p) => p.id);
   const state = currentConsent(purposeIds, events);
-  const initial = Object.fromEntries(
+  const initialRows = Object.fromEntries(
     Object.entries(state).map(([id, s]) => [
       id,
       { ...s, when: s.at ? formatWhen(s.at, locale) : null },
     ]),
+  );
+  const initialWhen = Object.fromEntries(
+    events.map((e) => [e.eventId, formatWhen(e.occurredAt, locale)]),
   );
 
   return (
@@ -46,7 +49,7 @@ export default function PrivacyCentrePage() {
         </div>
       </header>
 
-      <main className={styles.wrap}>
+      <main className={`${styles.wrap} ${styles.layout}`}>
         <section className={styles.intro}>
           <h1 className={styles.title}>
             <span className={styles.kicker}>{withBrand(t.kicker, org)}</span>
@@ -57,28 +60,21 @@ export default function PrivacyCentrePage() {
           <p className={styles.lede}>{t.lede}</p>
         </section>
 
-        <section
-          id="choices"
-          className={styles.choices}
-          aria-labelledby="choices-title"
-        >
-          <div className={styles.choicesHead}>
-            <h2 id="choices-title" className={styles.h2}>
-              {t.ledgerTitle}
-            </h2>
-            <p className={styles.meta}>
-              {t.noticeMeta(
-                notice.version,
-                formatDate(notice.publishedAt, locale),
-              )}
-            </p>
-          </div>
-          <PurposeLedger
-            locale={locale}
-            purposes={notice.purposes}
-            initial={initial}
-          />
-        </section>
+        <PrivacyCentre
+          locale={locale}
+          org={org}
+          noticeVersion={notice.version}
+          noticeMeta={t.noticeMeta(
+            notice.version,
+            formatDate(notice.publishedAt, locale),
+          )}
+          purposes={notice.purposes}
+          events={events}
+          publicKey={seed.publicKey}
+          algorithm={seed.algorithm}
+          initialRows={initialRows}
+          initialWhen={initialWhen}
+        />
       </main>
 
       <footer className={styles.footer}>

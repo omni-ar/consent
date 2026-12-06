@@ -66,34 +66,21 @@
   line-height: 1.55;
 }
 
-/* The register itself. */
-.choices {
-  padding-block-end: var(--s-24);
-  scroll-margin-block-start: var(--s-4);
+/* Page grid. Areas: intro (here), choices, desk and chain (PrivacyCentre).
+   <1024: one column. 1024–1279: the receipt sits beside the intro.
+   ≥1280: the receipt desk runs beside the whole page and stays in view. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "intro"
+    "choices"
+    "desk"
+    "chain";
 }
 
-.choicesHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-2) var(--s-6);
-  padding-block-end: var(--s-6);
-}
-
-.h2 {
-  margin: 0;
-  font-size: var(--t-h2);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.meta {
-  margin: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: var(--t-small);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+.intro {
+  grid-area: intro;
 }
 
 .footer {
@@ -117,7 +104,26 @@
 }
 
 @media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas:
+      "intro desk"
+      "choices choices"
+      "chain chain";
+    column-gap: var(--s-16);
+  }
+
   .intro {
     padding-block: var(--s-24) var(--s-16);
+  }
+}
+
+@media (min-width: 1280px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas:
+      "intro desk"
+      "choices desk"
+      "chain desk";
   }
 }

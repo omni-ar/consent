@@ -171,6 +171,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Below the two-column layout the receipt is out of view, so the row links to it. */
+.receiptLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-block-size: 44px;
+  font-size: var(--t-small);
+}
+
+@media (min-width: 1280px) {
+  .receiptLink {
+    display: none;
+  }
+}
+
 @media (min-width: 768px) {
   .columns,
   .row {
@@ -211,7 +226,7 @@
 @media (min-width: 1024px) {
   .facts > div {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 8rem minmax(0, 1fr);
     column-gap: var(--s-6);
   }
 

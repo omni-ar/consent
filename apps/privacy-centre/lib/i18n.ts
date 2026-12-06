@@ -37,6 +37,55 @@ export const copy = {
     contact: "This Privacy Centre is run by {org}.",
     complaints: "Questions or complaints:",
     disclaimer: "Prototype with sample data. Not legal advice.",
+
+    // Receipt slip (DESIGN.md §7.2)
+    deskTitle: "Your latest receipt",
+    citizensCopy: "Citizen’s copy",
+    receiptTitle: "Consent receipt",
+    serial: (n: string) => `No. ${n}`,
+    rPurpose: "Purpose",
+    rAction: "Action",
+    rTime: "Time",
+    rNotice: "Notice",
+    rEntry: "Ledger entry",
+    actionGrant: "Consent given",
+    actionWithdraw: "Consent withdrawn",
+    rHash: "Hash",
+    showHash: "Show the full hash",
+    copyHash: "Copy hash",
+    copied: "Copied",
+    signed: "Signed by the ledger",
+    unsigned: "Signature pending in this prototype",
+    keep: "Keep this receipt. It records what you chose and when, and anyone can check it against the ledger.",
+    saveReceipt: "Save receipt",
+    printReceipt: "Print receipt",
+    fingerprintLabel: (short: string) => `Fingerprint of receipt ${short}`,
+    printed: (serial: string) => `Receipt ${serial} printed.`,
+    seeReceipt: "See receipt",
+
+    // Chain check (DESIGN.md §7.3)
+    chainTitle: "Check the ledger",
+    chainLede:
+      "Each change is a numbered entry, linked to the one before it by its hash. If anyone edits an entry, its hash stops matching and the chain breaks there. Your browser checks this itself, with the ledger’s public key.",
+    verify: "Verify the chain",
+    verifying: "Checking…",
+    tamper: "Edit entry 2 to test it",
+    untamper: "Undo the edit",
+    tamperedNote:
+      "Entry 2 is changed in this page only, as a test: its action now says the opposite.",
+    notChecked: "Not checked yet",
+    resultOk: (n: number, unsigned: number) =>
+      unsigned === 0
+        ? `All ${n} links hold, and every entry is signed.`
+        : `All ${n} links hold. ${n - unsigned} signed, ${unsigned} waiting for a signature.`,
+    resultBroken: (entry: number) =>
+      `Broken at entry ${entry}: its contents no longer match its hash.`,
+    linkHolds: "Holds",
+    linkBroken: "Broken",
+    linkAfter: "Can’t be trusted",
+    colEntry: "Entry",
+    colChange: "Change",
+    colCheck: "Check",
   },
   hi: {
     skip: "सीधे अपनी पसंद पर जाएँ",
@@ -65,6 +114,53 @@ export const copy = {
     contact: "यह प्राइवेसी सेंटर {org} चलाता है।",
     complaints: "सवाल या शिकायत:",
     disclaimer: "नमूना डेटा वाला प्रोटोटाइप। यह कानूनी सलाह नहीं है।",
+
+    deskTitle: "आपकी ताज़ा रसीद",
+    citizensCopy: "नागरिक प्रति",
+    receiptTitle: "सहमति की रसीद",
+    serial: (n: string) => `क्रमांक ${n}`,
+    rPurpose: "उद्देश्य",
+    rAction: "कार्रवाई",
+    rTime: "समय",
+    rNotice: "सूचना",
+    rEntry: "लेजर प्रविष्टि",
+    actionGrant: "सहमति दी गई",
+    actionWithdraw: "सहमति वापस ली गई",
+    rHash: "हैश",
+    showHash: "पूरा हैश दिखाएँ",
+    copyHash: "हैश कॉपी करें",
+    copied: "कॉपी हो गया",
+    signed: "लेजर द्वारा हस्ताक्षरित",
+    unsigned: "इस प्रोटोटाइप में हस्ताक्षर बाकी है",
+    keep: "यह रसीद संभालकर रखें। इसमें दर्ज है कि आपने क्या चुना और कब, और कोई भी इसे लेजर से मिलाकर जाँच सकता है।",
+    saveReceipt: "रसीद सेव करें",
+    printReceipt: "रसीद प्रिंट करें",
+    fingerprintLabel: (short: string) => `रसीद ${short} का फ़िंगरप्रिंट`,
+    printed: (serial: string) => `रसीद ${serial} प्रिंट हो गई।`,
+    seeReceipt: "रसीद देखें",
+
+    chainTitle: "लेजर की जाँच करें",
+    chainLede:
+      "हर बदलाव एक क्रमांकित प्रविष्टि है, जो अपने हैश से पिछली प्रविष्टि से जुड़ी है। अगर कोई किसी प्रविष्टि को बदले, तो उसका हैश मेल नहीं खाता और कड़ी वहीं टूट जाती है। आपका ब्राउज़र लेजर की सार्वजनिक कुंजी से यह ख़ुद जाँचता है।",
+    verify: "कड़ियों की जाँच करें",
+    verifying: "जाँच हो रही है…",
+    tamper: "जाँचने के लिए प्रविष्टि 2 बदलें",
+    untamper: "बदलाव वापस लें",
+    tamperedNote:
+      "प्रविष्टि 2 सिर्फ़ इस पेज में, जाँच के लिए बदली गई है: अब उसकी कार्रवाई उल्टी लिखी है।",
+    notChecked: "अभी जाँच नहीं हुई",
+    resultOk: (n: number, unsigned: number) =>
+      unsigned === 0
+        ? `सभी ${n} कड़ियाँ सही हैं, और हर प्रविष्टि पर हस्ताक्षर है।`
+        : `सभी ${n} कड़ियाँ सही हैं। ${n - unsigned} पर हस्ताक्षर है, ${unsigned} पर हस्ताक्षर बाकी है।`,
+    resultBroken: (entry: number) =>
+      `प्रविष्टि ${entry} पर कड़ी टूटी है: उसकी सामग्री अब उसके हैश से मेल नहीं खाती।`,
+    linkHolds: "सही",
+    linkBroken: "टूटी",
+    linkAfter: "भरोसे लायक नहीं",
+    colEntry: "प्रविष्टि",
+    colChange: "बदलाव",
+    colCheck: "जाँच",
   },
 } as const;
 

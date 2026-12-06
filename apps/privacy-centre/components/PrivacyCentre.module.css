@@ -1,0 +1,70 @@
+/* Grid areas are named here and placed by the page's .layout grid. */
+
+.choices {
+  grid-area: choices;
+  padding-block-end: var(--s-16);
+  scroll-margin-block-start: var(--s-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+  padding-block-end: var(--s-6);
+}
+
+.h2 {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk {
+  grid-area: desk;
+  padding-block-end: var(--s-16);
+  scroll-margin-block-start: var(--s-4);
+}
+
+.deskTitle {
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.chain {
+  grid-area: chain;
+  padding-block-end: var(--s-24);
+  scroll-margin-block-start: var(--s-4);
+}
+
+.chain > .h2 {
+  margin-block-end: var(--s-4);
+}
+
+@media (min-width: 1024px) {
+  .desk {
+    padding-block-start: var(--s-24);
+  }
+}
+
+@media (min-width: 1280px) {
+  /* The desk runs beside the whole page; the receipt stays in view while the
+     ledger scrolls, so a change visibly prints. */
+  .sticky {
+    position: sticky;
+    inset-block-start: var(--s-6);
+  }
+}

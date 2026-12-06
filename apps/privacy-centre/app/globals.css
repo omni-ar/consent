@@ -46,6 +46,7 @@
   /* Motion (§8) */
   --dur-fast: 120ms;
   --dur-base: 200ms;
+  --dur-stamp: 350ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
 }
@@ -136,6 +137,27 @@ summary {
 
 .skip-link:focus-visible {
   transform: none;
+}
+
+/* Print only the receipt slip ("Print receipt"). */
+@media print {
+  body {
+    background: #fff;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-receipt,
+  .print-receipt * {
+    visibility: visible;
+  }
+  .print-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+  .print-receipt button {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,232 @@
+/* The chain check, DESIGN.md §7.3: the ledger drawn as a register whose
+   entries hang on one line. Verifying stamps each link in sequence. */
+
+.lede {
+  max-inline-size: 62ch;
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-block-start: var(--s-6);
+}
+
+.primary,
+.secondary {
+  min-block-size: 44px;
+  padding: 0 var(--s-4);
+  border-radius: 4px;
+  font: inherit;
+  font-size: var(--t-ui);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) linear,
+    transform var(--dur-fast) linear;
+}
+
+.primary {
+  border: 1px solid var(--seal);
+  background: var(--seal);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--seal-ink);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.secondary:hover:not(:disabled),
+.secondary[aria-pressed="true"] {
+  background: var(--paper-2);
+}
+
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.note {
+  margin: var(--s-3) 0 0;
+  font-size: var(--t-ui);
+  color: var(--warning-ink);
+}
+
+.chain {
+  list-style: none;
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  border-block-start: 2px solid var(--ink);
+}
+
+.link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 2rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "node no what what"
+    "node . hash verdict";
+  column-gap: var(--s-3);
+  row-gap: 2px;
+  align-items: baseline;
+  padding-block: var(--s-3);
+  border-block-end: 1px solid var(--line);
+  font-size: var(--t-ui);
+}
+
+/* The line the entries hang on. */
+.link::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 11px;
+  inline-size: 2px;
+  background: var(--line);
+}
+
+.link:first-child::before {
+  inset-block-start: 50%;
+}
+
+.link:last-child::before {
+  inset-block-end: 50%;
+}
+
+.link[data-state="holds"]::before {
+  background: var(--granted);
+}
+
+.link[data-state="broken"]::before,
+.link[data-state="after"]::before {
+  background: repeating-linear-gradient(var(--seal) 0 4px, transparent 4px 8px);
+}
+
+.node {
+  grid-area: node;
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--paper);
+}
+
+.node svg {
+  inline-size: 14px;
+  block-size: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.link[data-state="holds"] .node {
+  border-color: var(--granted);
+  background: var(--granted);
+  animation: stamp var(--dur-stamp, 320ms) var(--ease-out);
+}
+
+.link[data-state="broken"] .node {
+  border-color: var(--seal);
+  background: var(--seal);
+  animation: stamp var(--dur-stamp, 320ms) var(--ease-out);
+}
+
+.link[data-state="after"] .node {
+  border: 2px dashed var(--seal);
+}
+
+.link[data-state="after"] .node svg {
+  stroke: var(--seal-ink);
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(1.35);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.no {
+  grid-area: no;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.what {
+  grid-area: what;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  font-weight: 500;
+}
+
+.action {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.hash {
+  grid-area: hash;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict {
+  grid-area: verdict;
+  font-size: var(--t-small);
+  color: var(--muted);
+  text-align: end;
+}
+
+.link[data-state="holds"] .verdict {
+  color: var(--granted-ink);
+  font-weight: 600;
+}
+
+.link[data-state="broken"] .verdict,
+.link[data-state="after"] .verdict {
+  color: var(--seal-ink);
+  font-weight: 600;
+}
+
+.result {
+  min-block-size: 1.5em;
+  margin: var(--s-4) 0 0;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .link {
+    grid-template-columns: 24px 2.5rem minmax(0, 1fr) 7rem 9rem;
+    grid-template-areas: "node no what hash verdict";
+  }
+}

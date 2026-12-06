@@ -1,13 +1,12 @@
 "use client";
 
 import type { Purpose } from "@consent/contracts";
-import { useState } from "react";
 import type { PurposeConsent } from "../lib/consent-state";
-import { copy, formatWhen, type Locale } from "../lib/i18n";
+import { copy, type Locale } from "../lib/i18n";
 import { ConsentSwitch } from "./ConsentSwitch";
 import styles from "./PurposeLedger.module.css";
 
-interface RowState extends PurposeConsent {
+export interface RowState extends PurposeConsent {
   /** Pre-formatted on the server for the first render, so hydration matches. */
   when: { date: string; time: string } | null;
 }
@@ -15,35 +14,27 @@ interface RowState extends PurposeConsent {
 interface Props {
   locale: Locale;
   purposes: readonly Purpose[];
-  initial: Record<string, RowState>;
+  rows: Record<string, RowState>;
+  onChange: (purpose: Purpose, given: boolean) => void;
+  /** Serial of the receipt printed for a purpose in this visit, if any. */
+  printed: Record<string, string>;
 }
 
 /**
  * The purpose ledger (DESIGN.md §7.5): one hairline row per purpose with its
  * plain-language why, the data used, how long it's kept, what changes if you
  * turn it off, the exact wording behind a disclosure, and the consent switch.
- *
- * Prototype: changes live in this page only. The receipt (§7.2) and the real
- * ledger write arrive in the next milestones.
+ * State lives in PrivacyCentre, which also writes the ledger entry and
+ * prints the receipt for each change.
  */
-export function PurposeLedger({ locale, purposes, initial }: Props) {
+export function PurposeLedger({
+  locale,
+  purposes,
+  rows,
+  onChange,
+  printed,
+}: Props) {
   const t = copy[locale];
-  const [state, setState] = useState(initial);
-  const [announcement, setAnnouncement] = useState("");
-
-  function change(purpose: Purpose, given: boolean) {
-    const at = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      [purpose.id]: {
-        given,
-        lastAction: given ? "grant" : "withdraw",
-        at,
-        when: formatWhen(at, locale),
-      },
-    }));
-    setAnnouncement(t.announce(purpose.name[locale], given));
-  }
 
   return (
     <>
@@ -54,7 +45,7 @@ export function PurposeLedger({ locale, purposes, initial }: Props) {
       </div>
       <ol className={styles.ledger}>
         {purposes.map((purpose, i) => {
-          const row = state[purpose.id];
+          const row = rows[purpose.id];
           const given = row?.given ?? false;
           const headingId = `purpose-${purpose.id}`;
           const stateId = `purpose-${purpose.id}-state`;
@@ -96,7 +87,7 @@ export function PurposeLedger({ locale, purposes, initial }: Props) {
               <div className={styles.consent}>
                 <ConsentSwitch
                   checked={given}
-                  onCheckedChange={(next) => change(purpose, next)}
+                  onCheckedChange={(next) => onChange(purpose, next)}
                   labelledBy={headingId}
                   describedBy={stateId}
                 />
@@ -119,14 +110,17 @@ export function PurposeLedger({ locale, purposes, initial }: Props) {
                     </span>
                   )}
                 </p>
+                {printed[purpose.id] ? (
+                  <a className={styles.receiptLink} href="#receipt">
+                    {t.seeReceipt}{" "}
+                    <span translate="no">{t.serial(printed[purpose.id]!)}</span>
+                  </a>
+                ) : null}
               </div>
             </li>
           );
         })}
       </ol>
-      <p className="visually-hidden" aria-live="polite" role="status">
-        {announcement}
-      </p>
     </>
   );
 }
