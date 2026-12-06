@@ -215,9 +215,10 @@ Motion explains state, cause or evidence. If it doesn't, cut it.
 | `--dur-stamp`    | ~350ms (spring)                   | Stamp press, switch settle |
 | `--ease-out`     | `cubic-bezier(0.2, 0.8, 0.2, 1)`  | Entrances                  |
 | `--ease-in-out`  | `cubic-bezier(0.6, 0, 0.2, 1)`    | Drawer, mask wipe          |
-| Spring (default) | stiffness 420, damping 28, mass 1 | Switch, stamp              |
+| Spring (default) | stiffness 420, damping 26, mass 1 | Switch, stamp              |
 
 - Animate **transform and opacity only**. Never `transition: all`; list properties.
+- The spring is stepped at 1/120 s. Damping 26 is measured to give the switch its 1–2 px settle (1.4 px on 24 px travel, at rest in about 0.44 s); 28 gave only 0.86 px. `apps/privacy-centre/lib/spring.test.ts` guards this.
 - **Physics beats easing** for signature moments (switch, receipt tear): fixed step 1/120s, about 14 constraint iterations for rope/paper, sleep when still.
 - View Transitions API for big state changes; call `skipTransition()` on the running one for rapid toggles.
 - Every animation is interruptible and responds to input mid-flight.
@@ -280,7 +281,7 @@ Run for every UI milestone, in order. Tools are described in `docs/tooling.md`.
 1. **Moment first:** build the surface's signature moment as a standalone prototype before the page around it.
 2. **Look in a real browser** with Playwright CLI: 1440 / 1024 / 768 / 390 (+320 overflow), EN and HI, reduced motion, JS off where feasible. No console errors. No horizontal overflow.
 3. **Web Design Guidelines review** on the changed files: zero open findings.
-4. **Taste checker:** on the marketing landing, the full gate (`--kind software`). On other surfaces, its consistency checks only. Rules that clash with this file (photographs, "one section per screen" on app surfaces, real brand icons, captions on evidence) are waived in `.taste-skill/waivers.json` with the reason "DESIGN.md §n".
+4. **Taste checker:** on the marketing landing, the full gate (`--kind software`). On other surfaces, its consistency checks only. On the landing, a FAIL judged false is waived in `.taste-skill/waivers.json` (the gate allows at most 5). On app surfaces, rules that clash with this file (nav bars, full-screen heroes, photographs, "one section per screen", captions on evidence) conflict by category, so every FAIL is triaged in `docs/design/taste-triage.md` as fixed or waived, with the "DESIGN.md §n" that overrides it.
 5. **Self-critique:** list three things that still look generic; fix at least two.
 6. **Measure:** Lighthouse CLS < 0.05, font bytes < 150 KB, accessibility 100, no layout shift on the language switch.
 7. **Show:** screenshots at 4 widths × EN/HI, with the craft decisions named.
