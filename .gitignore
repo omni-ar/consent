@@ -30,3 +30,9 @@ test-results/
 # os / editor
 .DS_Store
 Thumbs.db
+
+# claude code: local settings and third-party skills (install list lives in docs/tooling.md)
+.claude/settings.local.json
+.claude/skills/
+.agents/
+.playwright/
