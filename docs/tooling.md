@@ -23,7 +23,7 @@ playwright-cli install --skills
 playwright-cli install-browser chromium
 ```
 
-If a prompt asks where to install, choose **Project** and the **Claude Code** agent. Skills land in `.claude/skills/`, which is gitignored: they're third-party code, and this file is how to reproduce them.
+If a prompt asks where to install, choose **Project**. The skills CLI puts them in `.agents/skills/` (gitignored, since they are third-party code) and pins their exact versions in `skills-lock.json` (committed). Playwright CLI puts its skill in `.claude/skills/playwright-cli/`.
 
 ## UI milestone loop
 
