@@ -12,7 +12,10 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev:infra": "node scripts/dev-infra.mjs up",
+    "dev:infra:down": "node scripts/dev-infra.mjs down",
+    "dev:infra:status": "node scripts/dev-infra.mjs status"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

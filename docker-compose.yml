@@ -1,0 +1,47 @@
+# Local dev infrastructure. Start with `pnpm dev:infra`, stop with `pnpm dev:infra:down`.
+# Nothing here touches real AWS. See docs/local-dev.md.
+name: consent
+
+services:
+  # Catches every email (OTP codes, escalation and fix-it emails). UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # web UI
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    restart: unless-stopped
+
+  # Plain DynamoDB, no sign-up. Used by ledger tests (conditional writes) before LocalStack is needed.
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports:
+      - "8100:8000" # host 8100, because 8000 is often taken by other local APIs
+    restart: unless-stopped
+
+  # Lambda, Step Functions, Scheduler, S3, SSM, SES. Needs a free LocalStack auth token (docs/local-dev.md).
+  # Wiring only: never use it to prove legal-clock timing (D18).
+  localstack:
+    profiles: ["aws"]
+    image: localstack/localstack:2026.11
+    ports:
+      - "4566:4566"
+      - "4510-4559:4510-4559"
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+      AWS_DEFAULT_REGION: ap-south-1
+      SERVICES: lambda,dynamodb,stepfunctions,scheduler,events,s3,ssm,ses,sts,iam,logs,cloudformation
+      DEBUG: "0"
+    volumes:
+      - "./.localstack:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock" # LocalStack runs Lambdas as sibling containers
+    # Keep the image's own python-based health test (the image has no curl); only allow a slower first boot.
+    healthcheck:
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
