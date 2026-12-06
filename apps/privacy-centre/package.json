@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start --port 3001",
     "typecheck": "next typegen && tsc -p tsconfig.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run",
+    "seed": "node scripts/make-seed-events.mjs"
   },
   "dependencies": {
     "@consent/contracts": "workspace:*",
@@ -17,7 +19,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,225 @@
+/* The purpose ledger, DESIGN.md §7.5: a register of hairline rows, not cards.
+   Below 768px the row's body dissolves into the row grid so the switch can sit
+   beside the purpose's name while the facts take the full width. */
+
+.columns,
+.row {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 8.75rem);
+  column-gap: var(--s-4);
+}
+
+.columns {
+  display: none;
+}
+
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: 2px solid var(--ink);
+}
+
+.row {
+  grid-template-areas:
+    "no consent"
+    "name consent";
+  /* The switch block is taller than the number line: let row 2 absorb it, so
+     the name sits right under its number. */
+  grid-template-rows: auto 1fr;
+  padding-block: var(--s-6) var(--s-8);
+  border-block-end: 1px solid var(--line);
+}
+
+.no {
+  grid-area: no;
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.body {
+  display: contents;
+}
+
+.name {
+  grid-area: name;
+  align-self: start;
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.why,
+.facts,
+.wording {
+  grid-column: 1 / -1;
+}
+
+.why {
+  margin: var(--s-3) 0 0;
+  max-inline-size: 60ch;
+  text-wrap: pretty;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-6) 0 0;
+  max-inline-size: 68ch;
+}
+
+.facts dt {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.wording {
+  margin-block-start: var(--s-4);
+  max-inline-size: 68ch;
+}
+
+.wording summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: 44px;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.wording summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A small chevron that turns: the only motion here, and it explains open/closed. */
+.wording summary::after {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.wording[open] summary::after {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.wording summary:hover {
+  text-decoration-thickness: 2px;
+}
+
+.wording p {
+  margin: var(--s-2) 0 0;
+  padding-inline-start: var(--s-4);
+  border-inline-start: 2px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.consent {
+  grid-area: consent;
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: var(--s-3);
+  text-align: end;
+}
+
+.state {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.given,
+.notGiven {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.given {
+  color: var(--granted-ink);
+}
+
+.notGiven {
+  color: var(--neutral-ink);
+}
+
+.when {
+  font-size: var(--t-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .columns,
+  .row {
+    grid-template-columns: 3rem minmax(0, 1fr) 11rem;
+    column-gap: var(--s-6);
+  }
+
+  .columns {
+    display: grid;
+    padding-block-end: var(--s-2);
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .columns > :last-child {
+    text-align: end;
+  }
+
+  .row {
+    grid-template-areas: "no body consent";
+    grid-template-rows: auto;
+  }
+
+  .no {
+    padding-block-start: var(--s-1);
+  }
+
+  .body {
+    display: block;
+    grid-area: body;
+  }
+
+  .name {
+    margin-block-start: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .facts > div {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--s-6);
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  .facts dt {
+    padding-block-start: 2px;
+  }
+}

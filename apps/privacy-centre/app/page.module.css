@@ -1,0 +1,123 @@
+.wrap {
+  inline-size: 100%;
+  max-inline-size: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Masthead: the customer's name, then whose page this is. No logo zoo. */
+.masthead {
+  border-block-end: 1px solid var(--line);
+  padding-block: var(--s-4);
+  padding-block-start: max(var(--s-4), env(safe-area-inset-top));
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.centre {
+  padding-inline-start: var(--s-3);
+  border-inline-start: 1px solid var(--line);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Intro: the headline statement is the hero. Type does the work. */
+.intro {
+  padding-block: var(--s-16) var(--s-12);
+}
+
+.title {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  font-weight: inherit;
+}
+
+.kicker {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.statement {
+  max-inline-size: 17ch;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: var(--t-display);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+}
+
+.lede {
+  max-inline-size: 52ch;
+  margin: var(--s-6) 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+/* The register itself. */
+.choices {
+  padding-block-end: var(--s-24);
+  scroll-margin-block-start: var(--s-4);
+}
+
+.choicesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+  padding-block-end: var(--s-6);
+}
+
+.h2 {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  padding-block: var(--s-8) max(var(--s-12), env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line);
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+.footer p {
+  margin: 0;
+  max-inline-size: 68ch;
+}
+
+.footer a {
+  color: var(--ink);
+}
+
+.footer .disclaimer {
+  margin-block-start: var(--s-2);
+}
+
+@media (min-width: 1024px) {
+  .intro {
+    padding-block: var(--s-24) var(--s-16);
+  }
+}

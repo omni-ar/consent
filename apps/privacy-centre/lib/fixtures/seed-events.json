@@ -1,0 +1,45 @@
+{
+  "algorithm": "Ed25519",
+  "publicKey": "MCowBQYDK2VwAyEAkumODPswr4oqdJoQd7I6uOBveIRYay-JxdUPDjUVhsQ",
+  "events": [
+    {
+      "tenantId": "nimbus-care",
+      "principalId": "p_7KQ2M9",
+      "eventId": "01M6FX5RA0HQZ4G9S7NDQ5CK62",
+      "seq": 0,
+      "purposeId": "consultations",
+      "action": "grant",
+      "noticeVersion": "v001",
+      "occurredAt": "2026-11-03T05:12:40.000Z",
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "fb62760932118ac941befcac80b10f637b1fa7c1214f19e51bab3a61f6b15775",
+      "sig": "JhInVCU7gHN1gEdrVaKghzuTPwzZBWMJSZy4HK2fQVbN6fn__X5dY2kLrDziNmbiVAOxvj-SN4lpToxOqY2jAw"
+    },
+    {
+      "tenantId": "nimbus-care",
+      "principalId": "p_7KQ2M9",
+      "eventId": "01M6FX69WGRHFPP352W4ZX99NQ",
+      "seq": 1,
+      "purposeId": "reminders",
+      "action": "grant",
+      "noticeVersion": "v001",
+      "occurredAt": "2026-11-03T05:12:58.000Z",
+      "prevHash": "fb62760932118ac941befcac80b10f637b1fa7c1214f19e51bab3a61f6b15775",
+      "hash": "e22a6531c35f4cc0583d8ec84ce39435dd96675416f21cf430e6b6f92748aac5",
+      "sig": "Csbqtis0qjsTBRpiAryaISm9sAkEi1WQqSLAXJbKHBxzNwJC0cjpnv51QM1T_GcEq4yTfe8nx-LXGw4K59PvCA"
+    },
+    {
+      "tenantId": "nimbus-care",
+      "principalId": "p_7KQ2M9",
+      "eventId": "01M6FX6GQ85ECAPHZYB0CCSDFZ",
+      "seq": 2,
+      "purposeId": "analytics",
+      "action": "grant",
+      "noticeVersion": "v001",
+      "occurredAt": "2026-11-03T05:13:05.000Z",
+      "prevHash": "e22a6531c35f4cc0583d8ec84ce39435dd96675416f21cf430e6b6f92748aac5",
+      "hash": "e2ac08be521deb04360a0c5d23266253c1749746e66c677ac0a2407a4dfddafd",
+      "sig": "ISvWeD3pqdgEObbFKjrPX8NVJ6WMZRbgLHsk1qqNnGeTyA3-q76jvm5QDMWlGqZXG7DwoErXOejLUkozJslHCQ"
+    }
+  ]
+}
