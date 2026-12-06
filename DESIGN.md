@@ -147,18 +147,19 @@ Every component has designed **empty, loading and error** states. Loading text e
 
 ### 7.2 Receipt slip
 
-- Feeds out of a slot **line by line, like a thermal printer:** serial number, purpose, action, time (IST, `Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata' })`), notice version, then the hash fingerprint.
-- Perforated top edge. Duplicate-copy tint: the slip ground is `--paper-2`, and a printed small-caps header "Citizen's copy · नागरिक प्रति" marks it. Ink on paper only: no blue carbon offsets.
-- The perforation can be dragged to **tear off** the slip, which saves it as PNG or PDF. Keyboard and touch alternative: a "Save receipt" button, always visible.
+- The blank slip feeds out of a slot (about 240ms), then **prints line by line from the top, like a thermal printer** (a stepped ratchet, about 0.8s): serial number, purpose, action, time (IST, `Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata' })`), notice version, ledger entry, then the hash and fingerprint. Both moves are `transform` only.
+- A perforation line just under the slot (each hole with a faint punched rim, so it reads against the paper). Duplicate-copy tint: the slip ground is `--paper-2`, and a printed small-caps header "Citizen's copy · नागरिक प्रति" marks it. Ink on paper only: no blue carbon offsets.
+- **Save receipt** downloads the receipt as JSON evidence: the ledger entry, the ledger's public key and how to check it, so anyone can verify it offline. **Print receipt** prints only the slip (and the browser's print dialog saves it as PDF). Both are always visible. Dragging the perforation to tear the slip off is planned polish, with these buttons as its keyboard and touch alternative.
+- In the prototype, entries made in the browser are hashed and chained but unsigned (signing belongs to the data plane, ADR 0001). The slip says "Signature pending in this prototype" rather than pretending.
 - The only element with shadow and grain.
 - Reduced motion: the full slip appears at once.
 
 ### 7.3 Hash fingerprint
 
-- A deterministic generative glyph drawn from the receipt's SHA-256: a 16×16 grid of rotated strokes, angle and weight from successive nibbles. **One byte changes → the glyph visibly changes.**
+- The receipt's SHA-256 drawn **bit for bit**: 256 bits, 256 cells (16×16), each bit draws its cell's diagonal (`/` for 1, `\` for 0), with printer's registration marks at the corners. The glyph _is_ the hash, not decoration seeded by it: any change to an entry gives a new hash that redraws about half the strokes, and one flipped bit of a stored hash flips exactly one stroke (tested in `lib/fingerprint.test.ts`).
 - SVG, ink on paper, 96px default, crisp at 1×.
 - `role="img"` with `aria-label="Fingerprint of receipt 9f2c…a41e"`.
-- "Verify" recomputes the chain in the browser (Web Crypto) and draws a check through each link in sequence. A broken link turns `--seal` with the word "Broken at entry 14".
+- "Verify the chain" recomputes every hash, link and signature in the browser (Web Crypto, shared code in `packages/contracts/src/chain.ts`) and stamps each link in sequence (160ms apart). A broken link turns `--seal` with "Broken at entry 2…", and every entry after it reads "Can’t be trusted". A test button ("Edit entry 2 to test it") changes one entry in the page only, so anyone can watch the chain break.
 
 ### 7.4 Legal clock (day strip)
 
