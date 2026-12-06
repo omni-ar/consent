@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NoticeVersion, PurposeId } from "./notice";
 
 /** A grant or a withdrawal. DPDP s.6: withdrawing must be as easy as giving. */
 export const ConsentAction = z.enum(["grant", "withdraw"]);
@@ -16,9 +17,9 @@ export const ConsentEvent = z.object({
   principalId: z.string().min(1), // pseudonymous, never an email
   eventId: z.string().min(1), // ULID
   seq: z.number().int().nonnegative(),
-  purposeId: z.string().min(1),
+  purposeId: PurposeId,
   action: ConsentAction,
-  noticeVersion: z.string().regex(/^v\d{3}$/),
+  noticeVersion: NoticeVersion,
   occurredAt: z.iso.datetime(),
   prevHash: Sha256Hex,
   hash: Sha256Hex,
