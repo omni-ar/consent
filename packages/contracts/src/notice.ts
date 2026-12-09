@@ -1,11 +1,6 @@
 import { z } from "zod";
-
-/** Text in both v1 languages (DPDP s.5: English or an Eighth-Schedule language). */
-export const LocalisedText = z.object({
-  en: z.string().min(1),
-  hi: z.string().min(1),
-});
-export type LocalisedText = z.infer<typeof LocalisedText>;
+import { ResponsePeriods } from "./rights";
+import { LocalisedText } from "./text";
 
 /** `v001`, `v002`, … Every consent event records the notice version it was given under. */
 export const NoticeVersion = z.string().regex(/^v\d{3}$/);
@@ -43,6 +38,8 @@ export const Notice = z.object({
     name: z.string().min(1),
     grievanceEmail: z.email(),
   }),
+  /** Published response periods for rights requests (DPDP Rules 2025, Rule 14). */
+  responsePeriods: ResponsePeriods,
   purposes: z
     .array(Purpose)
     .min(1)

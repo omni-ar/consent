@@ -1,3 +1,5 @@
 export * from "./consent";
 export * from "./notice";
 export * from "./chain";
+export * from "./rights";
+export * from "./text";
