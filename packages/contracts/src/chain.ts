@@ -16,7 +16,10 @@ import type { ConsentEvent } from "./consent";
 export type ConsentEventBody = Omit<ConsentEvent, "hash" | "sig">;
 
 /** An event that is hashed and chained but not yet signed by the data plane. */
-export type ChainedEvent = Omit<ConsentEvent, "sig"> & { sig?: string };
+export type ChainedEvent = Omit<ConsentEvent, "sig" | "keyId"> & {
+  sig?: string;
+  keyId?: string | undefined;
+};
 
 export const GENESIS_HASH = "0".repeat(64);
 
@@ -81,17 +84,41 @@ export interface ChainCheck {
  * against the published Ed25519 public key (SPKI DER, base64url).
  * Unsigned entries don't break the chain; a wrong signature does.
  */
+/**
+ * Public keys to verify with: one SPKI key (base64url) for every entry, or a
+ * map from `keyId` to key when keys have rotated. An entry naming a key the
+ * map doesn't have fails as "invalid": it can't be shown to be ours.
+ */
+export type PublicKeys = string | Readonly<Record<string, string>>;
+
+type VerifyKey = Awaited<ReturnType<typeof crypto.subtle.importKey>>;
+
 export async function verifyChain(
   events: readonly ChainedEvent[],
-  publicKeySpki: string,
+  publicKeys: PublicKeys,
 ): Promise<ChainCheck> {
-  const key = await crypto.subtle.importKey(
-    "spki",
-    toArrayBuffer(base64UrlToBytes(publicKeySpki)),
-    { name: "Ed25519" },
-    false,
-    ["verify"],
-  );
+  const imported = new Map<string, Promise<VerifyKey>>();
+  const keyFor = (keyId: string | undefined): Promise<VerifyKey> | null => {
+    const spki =
+      typeof publicKeys === "string"
+        ? publicKeys
+        : keyId
+          ? publicKeys[keyId]
+          : undefined;
+    if (!spki) return null;
+    let k = imported.get(spki);
+    if (!k) {
+      k = crypto.subtle.importKey(
+        "spki",
+        toArrayBuffer(base64UrlToBytes(spki)),
+        { name: "Ed25519" },
+        false,
+        ["verify"],
+      );
+      imported.set(spki, k);
+    }
+    return k;
+  };
   const ordered = [...events].sort((a, b) => a.seq - b.seq);
   const links: LinkCheck[] = [];
   let expectedPrev = GENESIS_HASH;
@@ -100,14 +127,17 @@ export async function verifyChain(
     const linkOk = e.prevHash === expectedPrev;
     let signature: SignatureCheck = "unsigned";
     if (e.sig) {
-      signature = (await crypto.subtle.verify(
-        { name: "Ed25519" },
-        key,
-        toArrayBuffer(base64UrlToBytes(e.sig)),
-        toArrayBuffer(hexToBytes(e.hash)),
-      ))
-        ? "valid"
-        : "invalid";
+      const key = keyFor(e.keyId);
+      signature =
+        key &&
+        (await crypto.subtle.verify(
+          { name: "Ed25519" },
+          await key,
+          toArrayBuffer(base64UrlToBytes(e.sig)),
+          toArrayBuffer(hexToBytes(e.hash)),
+        ))
+          ? "valid"
+          : "invalid";
     }
     links.push({ seq: e.seq, hashOk, linkOk, signature });
     expectedPrev = e.hash;

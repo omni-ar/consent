@@ -24,5 +24,11 @@ export const ConsentEvent = z.object({
   prevHash: Sha256Hex,
   hash: Sha256Hex,
   sig: z.string().min(1), // base64url Ed25519 signature over `hash`
+  /**
+   * Which signing key made `sig` (ADR 0001: keys rotate; old entries keep
+   * verifying against the key they name). Not part of the hashed body: a
+   * wrong keyId can only make verification fail, never pass.
+   */
+  keyId: z.string().min(1).optional(),
 });
 export type ConsentEvent = z.infer<typeof ConsentEvent>;

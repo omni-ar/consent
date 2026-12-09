@@ -97,3 +97,66 @@ describe("verifyChain", () => {
     expect(r.links[1]?.linkOk).toBe(false);
   });
 });
+
+describe("verifyChain with rotated keys", () => {
+  async function keyPair() {
+    const pair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, [
+      "sign",
+      "verify",
+    ])) as webcrypto.CryptoKeyPair;
+    const spki = new Uint8Array(
+      await crypto.subtle.exportKey("spki", pair.publicKey),
+    );
+    return { pair, spki: bytesToBase64Url(spki) };
+  }
+  async function entry(
+    seq: number,
+    prevHash: string,
+    key: webcrypto.CryptoKeyPair,
+    keyId: string,
+  ) {
+    const body = {
+      tenantId: "t",
+      principalId: "p_1",
+      eventId: `e${seq}`,
+      seq,
+      purposeId: "analytics",
+      action: "grant" as const,
+      noticeVersion: "v001",
+      occurredAt: `2026-12-0${seq + 1}T10:00:00.000Z`,
+      prevHash,
+    };
+    const hash = await hashEvent(body);
+    const sig = await crypto.subtle.sign(
+      { name: "Ed25519" },
+      key.privateKey,
+      hexToBytes(hash),
+    );
+    return { ...body, hash, sig: bytesToBase64Url(new Uint8Array(sig)), keyId };
+  }
+
+  it("verifies each entry against the key it names, across a rotation", async () => {
+    const a = await keyPair();
+    const b = await keyPair();
+    const first = await entry(0, GENESIS_HASH, a.pair, "key-a");
+    const second = await entry(1, first.hash, b.pair, "key-b");
+    const keys = { "key-a": a.spki, "key-b": b.spki };
+    const r = await verifyChain([first, second], keys);
+    expect(r.ok).toBe(true);
+    expect(r.links.map((l) => l.signature)).toEqual(["valid", "valid"]);
+  });
+
+  it("fails an entry that names a key it wasn't signed with, or an unknown key", async () => {
+    const a = await keyPair();
+    const b = await keyPair();
+    const first = await entry(0, GENESIS_HASH, a.pair, "key-a");
+    const keys = { "key-a": a.spki, "key-b": b.spki };
+    expect(
+      (await verifyChain([{ ...first, keyId: "key-b" }], keys)).brokenAt,
+    ).toBe(0);
+    expect(
+      (await verifyChain([{ ...first, keyId: "key-z" }], keys)).links[0]
+        ?.signature,
+    ).toBe("invalid");
+  });
+});
