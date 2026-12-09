@@ -90,11 +90,11 @@ Type is the main design material. Trust and precision come from type, not from b
 
 ### Families
 
-| Role                         | Latin                           | Devanagari                     | Where it loads                                         |
-| ---------------------------- | ------------------------------- | ------------------------------ | ------------------------------------------------------ |
-| UI and body                  | **IBM Plex Sans** (400/500/600) | **IBM Plex Sans Devanagari**   | Latin everywhere (preloaded); Devanagari on `/hi` only |
-| Evidence: hashes, IDs, times | **IBM Plex Mono** (400/500)     | n/a (IDs are never translated) | Only on routes that show evidence                      |
-| Headline statements          | **Newsreader** (variable, opsz) | **Noto Serif Devanagari**      | Only on routes with headline statements                |
+| Role                         | Latin                           | Devanagari                             | Where it loads                                         |
+| ---------------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------------------ |
+| UI and body                  | **IBM Plex Sans** (400/500/600) | **IBM Plex Sans Devanagari** (400/600) | Latin everywhere (preloaded); Devanagari on `/hi` only |
+| Evidence: hashes, IDs, times | **IBM Plex Mono** (400/500)     | n/a (IDs are never translated)         | Only on routes that show evidence                      |
+| Headline statements          | **Newsreader** (400)            | **IBM Plex Sans Devanagari** (D44)     | Only on routes with headline statements                |
 
 ### Scale (fluid, 390 → 1440)
 
@@ -113,14 +113,14 @@ Type is the main design material. Trust and precision come from type, not from b
 
 - `text-wrap: balance` on headings; `text-wrap: pretty` on paragraphs. Measure 60–72ch.
 - `font-variant-numeric: tabular-nums` on every number that sits in a column or changes (counts, times, days left).
-- **Devanagari:** line height +0.15 over the Latin value (body 1.7). No letter-spacing, no all-caps logic, no faux italics. The headline serif pairs Newsreader with Noto Serif Devanagari at optically matched sizes (Devanagari about 0.92× to match x-height). Set `lang="hi"` on Hindi blocks so the right font and hyphenation apply.
+- **Devanagari:** line height +0.15 over the Latin value (body 1.7). No letter-spacing, no all-caps logic, no faux italics. Hindi headline statements use Plex Sans Devanagari at about 0.92× the Latin size to match x-height (D44: a Devanagari serif cost a third ~55 KB face). **Font stacks are set by role** (`--sans`, `--mono`, `--serif` in `globals.css`); on Hindi pages Plex Sans Devanagari is slotted into every stack ahead of any generic family, so Devanagari never lands on a system fallback. Hindi receipt slips set words in sans; serial and hash stay mono. Set `lang="hi"` on Hindi blocks so the right font and hyphenation apply.
 - Hashes display shortened with middle ellipsis (`9f2c…a41e`) and the full value one tap away with a copy button. Group long hex in blocks of 4 when shown in full.
 - No all-caps labels (tracking-heavy caps read as "SaaS"). Small caps are allowed for the receipt's printed headers only.
 - Typographic punctuation: `…`, curly quotes, `–` for ranges, `&nbsp;` between number and unit.
 
 ### Font budget (D17)
 
-`next/font/google` with `subsets`, `display: "swap"`, `adjustFontFallback`. Preload only Latin Plex Sans. **Budget: total font bytes on first load < 150 KB; CLS < 0.05.** Measured and reported at every UI milestone.
+`next/font/google` with `subsets`, `display: "swap"`, `adjustFontFallback`. Preload only Latin Plex Sans. **Budget: font bytes on first load < 150 KB on English pages, < 200 KB on Hindi pages (D44); CLS < 0.05.** Measured and reported at every UI milestone. Measured 9 Dec 2026: English 81 KB, Hindi 192 KB, CLS ≤ 0.002.
 
 ## 6. Space, grid, shape and depth
 
@@ -163,9 +163,12 @@ Every component has designed **empty, loading and error** states. Loading text e
 
 ### 7.4 Legal clock (day strip)
 
-- A horizontal strip of day cells, like a wall calendar torn into a ribbon. Elapsed days fill with ink; today is outlined; the **deadline cell carries a vermilion seal**.
-- Stages land as **rubber stamps** (Received → Verified → Sent to systems → Evidence → Closed) that press with a spring (~350ms) and leave slightly imperfect ink (a per-stamp seeded SVG roughness, stable across renders).
-- Days-left count is text, not only visual: "12 of 30 days left".
+- **No invented deadlines.** The period is the fiduciary's own published response period, carried in the notice (`responsePeriods`, DPDP Rules 2025, Rule 14(1), 14(3)). Only grievances have a legal ceiling: 90 days (Rule 14(3)), enforced by the contract. The page says which is which: "…the DPDP Rules, 2025 cap it at 90 days (Rule 14(3))" or "…its own published period, not a number set by law".
+- **Days are calendar days in IST, excluding the day of receipt** (General Clauses Act, 1897, s.9; `VERIFY` with counsel). Day 0 is the day the request arrived; the deadline is the end of day N, and the due date shown is day N. Compressed demo time has no calendar: day 0 starts at receipt. All of this lives in `packages/legal-clock`.
+- A horizontal strip of day cells (receipt day + the period), like a wall calendar torn into a ribbon: month labels where a month starts, narrow weekday, date. Elapsed days fill with ink; today is outlined; the **deadline cell carries a vermilion seal**; days a stage was stamped carry small seal marks; after a request closes, the closing day has a check and the unused days are hatched like a cancelled stub. Overdue requests grow cells past the deadline.
+- The strip is one `role="img"` with the full summary as its label and `tabindex="0"` so it can be scrolled by keyboard; a legend sits under it.
+- Stages land as **rubber stamps** (Received → Identity checked → Sent to systems → Evidence back → Closed) that press with a spring (~350ms, 160ms apart, in order) and leave slightly imperfect ink: a per-stamp SVG turbulence filter and tilt seeded from request and stage (FNV-1a), so they're the same on every render. Pending stages are dashed outlines reading "Not yet". Reduced motion: no press.
+- Days-left count is text, not only visual: "28 of 30 days left", "Closed on day 9 of 30", "3 days late".
 - When `LEGAL_DAY_SECONDS ≠ 86400`, a persistent "Simulated time: 1 day = 60 s" marker shows.
 - At 390px the strip scrolls horizontally inside its own container (never the page) with today in view.
 
@@ -196,7 +199,8 @@ Every component has designed **empty, loading and error** states. Loading text e
 
 ### 7.10 Language switch (EN ⇄ हिन्दी)
 
-- Deep-linked routes (`/` and `/hi`). Cross-fades text with a short mask wipe. **The layout must not jump** (metric-matched fallbacks, reserved line boxes for headline statements).
+- Deep-linked routes (`/` ↔ `/hi`, `/requests/x` ↔ `/hi/requests/x`), each language with its own root layout (`<html lang>`; Devanagari fonts load only under `/hi`). Every page has `hreflang` alternates and a canonical.
+- The switch is a cross-document View Transition: the new language **wipes in left to right** (mask, 320ms). `LanguageTransition.tsx` skips the transition on every other navigation, so moving between pages never animates. Reduced motion: no wipe. **The layout must not jump** (metric-matched fallbacks; measured CLS ≤ 0.002 on Hindi pages).
 - Labels are always in their own script: "English" and "हिन्दी", never flags.
 
 ### 7.11 Buttons, links and fields
@@ -284,7 +288,7 @@ Run for every UI milestone, in order. Tools are described in `docs/tooling.md`.
 3. **Web Design Guidelines review** on the changed files: zero open findings.
 4. **Taste checker:** on the marketing landing, the full gate (`--kind software`). On other surfaces, its consistency checks only. On the landing, a FAIL judged false is waived in `.taste-skill/waivers.json` (the gate allows at most 5). On app surfaces, rules that clash with this file (nav bars, full-screen heroes, photographs, "one section per screen", captions on evidence) conflict by category, so every FAIL is triaged in `docs/design/taste-triage.md` as fixed or waived, with the "DESIGN.md §n" that overrides it.
 5. **Self-critique:** list three things that still look generic; fix at least two.
-6. **Measure:** Lighthouse CLS < 0.05, font bytes < 150 KB, accessibility 100, no layout shift on the language switch.
+6. **Measure:** CLS < 0.05, font bytes < 150 KB (English) / < 200 KB (Hindi), accessibility 100, no layout shift on the language switch.
 7. **Show:** screenshots at 4 widths × EN/HI, with the craft decisions named.
 
 ## 14. Agent prompt guide

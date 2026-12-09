@@ -4,3 +4,6 @@ journey.md
 dist
 cdk.out
 coverage
+
+# IDE extension runtime files (not project code)
+.github/modernize/

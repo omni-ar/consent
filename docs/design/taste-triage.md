@@ -40,3 +40,17 @@ node scripts/consistency.mjs http://localhost:3001/ --widths 1440,1024,820,768,3
 | `copy-buttons` (WARN)                                                    | Waived: false positive | "Print receipt" and "Verify the chain" start with verbs outside the checker's list.                                                                                                               |
 | `copy-length` (WARN)                                                     | Waived: §9             | The h1 carries the headline statement, a fact with a number, set large on purpose.                                                                                                                |
 | `share-meta` (WARN)                                                      | **Fix at launch**      | Open Graph and Twitter tags are §21 launch-checklist items (OG images), done with the landing page.                                                                                               |
+
+### Milestone C (request tracker), 9 Dec 2026
+
+Page checked: `/requests/RQ-2611-0042` (closed partial erasure). Categories already triaged above (nav, hero and one-section rules, text-only, placeholder, sample-label, container-edges, share-meta, dev overlay) are not repeated.
+
+| Check                                  | Decision        | Reason                                                                                                                         |
+| -------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `row-lines`                            | **Fixed**       | The five stamps bunched left; the grid now uses `auto-fit`, so they share the full width.                                      |
+| `empty-area` (intro)                   | **Fixed**       | At ≥1024 the request's facts and period note sit beside the statement.                                                         |
+| `run-on`                               | **Fixed**       | "Erased · 3": a separator between the column title and its count.                                                              |
+| `text-contrast`                        | Waived: §4, §11 | Taste asks 7:1 (AAA) for grey text; DESIGN.md targets WCAG AA. `--muted` is 5.3:1 and only used for metadata, never body copy. |
+| `tilt`                                 | Waived: §7.4    | The stamps' seeded tilt is the rubber-stamp signature.                                                                         |
+| `off-grid`                             | Waived: §3      | The period note is indented behind a rule on purpose: it's the legal small print.                                              |
+| `heading-scale` (WARN), `hover` (WARN) | Waived          | The h3 column titles are close to the h2 only at 390px; "English" is the current page, so it doesn't change on hover.          |
