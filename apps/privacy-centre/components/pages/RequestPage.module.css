@@ -1,0 +1,126 @@
+.wrap {
+  inline-size: 100%;
+  max-inline-size: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-4) 0 0;
+  list-style: none;
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+.crumbs li + li::before {
+  content: "›";
+  margin-inline-end: var(--s-2);
+  color: var(--muted);
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ink);
+}
+
+.crumbs li[aria-current] {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: var(--t-small);
+}
+
+.intro {
+  padding-block: var(--s-12) var(--s-4);
+}
+
+.title {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  font-weight: inherit;
+}
+
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.id {
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.statement {
+  max-inline-size: 22ch;
+  font-family: var(--serif);
+  font-size: var(--t-h1);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.statement:lang(hi) {
+  font-family: var(--sans);
+  font-size: calc(var(--t-h1) * 0.92);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-12);
+  margin: var(--s-8) 0 0;
+}
+
+.facts dt {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.period {
+  max-inline-size: 64ch;
+  margin: var(--s-4) 0 0;
+  padding-inline-start: var(--s-4);
+  border-inline-start: 2px solid var(--line);
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+/* At desktop the request's facts sit beside the statement, not under it. */
+@media (min-width: 1024px) {
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-16);
+    align-items: end;
+  }
+
+  .aside .facts {
+    margin-block-start: 0;
+  }
+}
+
+.spacer {
+  block-size: var(--s-16);
+}

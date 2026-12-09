@@ -6,7 +6,7 @@ import {
   type ConsentEventBody,
   type Purpose,
 } from "@consent/contracts";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { copy, formatWhen, type Locale } from "../lib/i18n";
 import { ulid } from "../lib/ulid";
 import { ChainCheck } from "./ChainCheck";
@@ -29,6 +29,8 @@ interface Props {
   initialRows: Record<string, RowState>;
   /** Times pre-formatted on the server, keyed by eventId, so hydration matches. */
   initialWhen: Record<string, When>;
+  /** The server-rendered "Your requests" register, placed after the receipt desk. */
+  requests?: ReactNode;
 }
 
 /**
@@ -51,6 +53,7 @@ export function PrivacyCentre({
   algorithm,
   initialRows,
   initialWhen,
+  requests,
 }: Props) {
   const t = copy[locale];
   const [rows, setRows] = useState(initialRows);
@@ -155,6 +158,8 @@ export function PrivacyCentre({
           ) : null}
         </div>
       </aside>
+
+      {requests}
 
       <section
         id="ledger"

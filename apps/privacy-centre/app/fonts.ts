@@ -1,10 +1,15 @@
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import {
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  IBM_Plex_Sans_Devanagari,
+  Newsreader,
+} from "next/font/google";
 
 /**
- * Fonts per DESIGN.md §5 and D17. Only Latin Plex Sans is preloaded. The serif
- * and mono faces are declared here but are only fetched by pages that use
- * them (a @font-face downloads on first use). Devanagari faces load on /hi
- * routes only, in their own layout.
+ * Fonts per DESIGN.md §5 and D17. Only Latin Plex Sans is preloaded. Serif
+ * and mono faces are declared but only fetched where a page uses them (a
+ * @font-face downloads on first use). The Devanagari faces are imported by
+ * the Hindi root layout only, so English pages never carry them.
  */
 export const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -19,7 +24,9 @@ export const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
   display: "swap",
   preload: false,
-  fallback: ["ui-monospace", "Consolas", "monospace"],
+  // No generic fallback inside the variable: the --mono stack (globals.css)
+  // adds them after Plex Sans Devanagari on Hindi pages.
+  fallback: [],
 });
 
 export const newsreader = Newsreader({
@@ -28,5 +35,25 @@ export const newsreader = Newsreader({
   variable: "--font-serif",
   display: "swap",
   preload: false,
-  fallback: ["Georgia", "serif"],
+  fallback: [],
+});
+
+/**
+ * Hindi UI, body and headline statements (D44: no Devanagari serif; a third
+ * ~55 KB face would push Hindi pages far past budget). Two weights carry the
+ * Hindi hierarchy (400 text, 600 headings and state words). On Hindi
+ * pages the Devanagari face comes FIRST in each stack: they cover only
+ * Devanagari, so Latin falls through to Plex Sans / Newsreader, while Hindi
+ * never reaches a Latin face's generic fallback (which would win otherwise).
+ */
+export const plexSansDevanagari = IBM_Plex_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "600"],
+  variable: "--font-sans-deva",
+  display: "swap",
+  preload: false,
+  // No fallbacks here: this face covers Devanagari only (unicode-range), and
+  // a generic fallback in its list would catch Latin before Plex Sans.
+  fallback: [],
+  adjustFontFallback: false,
 });

@@ -5,31 +5,6 @@
   padding-inline: var(--gutter);
 }
 
-/* Masthead: the customer's name, then whose page this is. No logo zoo. */
-.masthead {
-  border-block-end: 1px solid var(--line);
-  padding-block: var(--s-4);
-  padding-block-start: max(var(--s-4), env(safe-area-inset-top));
-}
-
-.brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-3);
-  margin: 0;
-  font-size: var(--t-ui);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.centre {
-  padding-inline-start: var(--s-3);
-  border-inline-start: 1px solid var(--line);
-  font-weight: 400;
-  color: var(--muted);
-}
-
 /* Intro: the headline statement is the hero. Type does the work. */
 .intro {
   padding-block: var(--s-16) var(--s-12);
@@ -50,13 +25,23 @@
 
 .statement {
   max-inline-size: 17ch;
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--serif);
   font-size: var(--t-display);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.015em;
   font-variant-numeric: lining-nums;
   text-wrap: balance;
+}
+
+/* Hindi headline: Plex Sans Devanagari (D44), about 0.92× the Latin size so
+   the x-heights match, with Devanagari line height (DESIGN.md §5). */
+.statement:lang(hi) {
+  font-family: var(--sans);
+  font-size: calc(var(--t-display) * 0.92);
+  line-height: 1.22;
+  letter-spacing: 0;
+  max-inline-size: 20ch;
 }
 
 .lede {
@@ -66,7 +51,7 @@
   line-height: 1.55;
 }
 
-/* Page grid. Areas: intro (here), choices, desk and chain (PrivacyCentre).
+/* Page grid. Areas: intro (here), choices, desk, requests and chain (PrivacyCentre).
    <1024: one column. 1024–1279: the receipt sits beside the intro.
    ≥1280: the receipt desk runs beside the whole page and stays in view. */
 .layout {
@@ -76,31 +61,12 @@
     "intro"
     "choices"
     "desk"
+    "requests"
     "chain";
 }
 
 .intro {
   grid-area: intro;
-}
-
-.footer {
-  padding-block: var(--s-8) max(var(--s-12), env(safe-area-inset-bottom));
-  border-block-start: 1px solid var(--line);
-  font-size: var(--t-ui);
-  color: var(--muted);
-}
-
-.footer p {
-  margin: 0;
-  max-inline-size: 68ch;
-}
-
-.footer a {
-  color: var(--ink);
-}
-
-.footer .disclaimer {
-  margin-block-start: var(--s-2);
 }
 
 @media (min-width: 1024px) {
@@ -109,6 +75,7 @@
     grid-template-areas:
       "intro desk"
       "choices choices"
+      "requests requests"
       "chain chain";
     column-gap: var(--s-16);
   }
@@ -124,6 +91,7 @@
     grid-template-areas:
       "intro desk"
       "choices desk"
+      "requests desk"
       "chain desk";
   }
 }

@@ -24,7 +24,7 @@
 
 .meta {
   margin: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: var(--t-small);
   color: var(--muted);
   font-variant-numeric: tabular-nums;

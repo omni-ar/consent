@@ -1,0 +1,86 @@
+.outcome {
+  padding-block: var(--s-8) var(--s-16);
+}
+
+.title {
+  margin: 0 0 var(--s-6);
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.columns {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.colTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  padding-block-end: var(--s-2);
+  border-block-end: 2px solid var(--ink);
+  font-size: var(--t-h3);
+  font-weight: 600;
+}
+
+.count {
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--s-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.label {
+  font-size: 1rem;
+}
+
+.erased .label {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.kept .label {
+  font-weight: 500;
+}
+
+.meta,
+.basis {
+  font-size: var(--t-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.basis {
+  color: var(--ink);
+  max-inline-size: 52ch;
+}
+
+.eraseBy {
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--warning-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -20,6 +20,9 @@ export const notice: Notice = Notice.parse({
     name: name.en,
     grievanceEmail: "grievance@nimbus-care.example",
   },
+  // The fictional customer's own published periods. Grievances are capped at
+  // 90 days by Rule 14(3); the others are its commitment, not a legal number.
+  responsePeriods: { access: 30, correction: 30, erasure: 30, grievance: 30 },
   purposes: [
     {
       id: "consultations",

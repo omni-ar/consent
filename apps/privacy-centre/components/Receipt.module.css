@@ -51,7 +51,7 @@
       0 0 / 10px 100% repeat-x,
     var(--paper-2);
   color: var(--ink);
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: var(--t-small);
   line-height: 1.5;
   padding-block-start: calc(var(--s-6) + 10px);
@@ -60,6 +60,19 @@
     10px 100% repeat-x;
   mask: radial-gradient(circle at 5px 10px, #0000 2px, #000 2.5px) 0 0 / 10px
     100% repeat-x;
+}
+
+/* Devanagari has no monospaced form worth printing (and a monospaced space
+   opens wide gaps between Hindi words), so Hindi slips set their words in
+   sans; the serial and the hash stay monospaced. */
+.slip:lang(hi) {
+  font-family: var(--sans);
+}
+
+.slip:lang(hi) .serial,
+.slip:lang(hi) .hashShort,
+.slip:lang(hi) .full p {
+  font-family: var(--mono);
 }
 
 /* Unprinted paper over the slip while the head writes; parked below the slip
@@ -87,7 +100,7 @@
 
 .copyLine {
   margin: 0;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--sans);
   font-variant-caps: all-small-caps;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -101,7 +114,7 @@
 
 .org {
   margin: 0;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--sans);
   font-size: var(--t-ui);
   font-weight: 600;
 }
@@ -177,7 +190,7 @@
 .hash .sig {
   margin-block-start: var(--s-1);
   color: var(--muted);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--sans);
   line-height: 1.35;
 }
 
@@ -227,7 +240,7 @@
   margin: var(--s-4) 0 0;
   padding-block-start: var(--s-3);
   border-block-start: 1px dashed rgb(20 33 43 / 0.35);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--sans);
   color: var(--muted);
   line-height: 1.45;
 }

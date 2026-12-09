@@ -1,0 +1,213 @@
+/* The legal-clock day strip, DESIGN.md §7.4. */
+
+.clock {
+  padding-block: var(--s-12) var(--s-8);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+  padding-block-end: var(--s-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.headline {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  text-align: end;
+}
+
+.headline strong {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.due {
+  font-size: var(--t-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.simulated {
+  display: inline-block;
+  margin: 0 0 var(--s-3);
+  padding: 2px var(--s-2);
+  border: 1px dashed var(--warning);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  color: var(--warning-ink);
+}
+
+/* The strip scrolls inside its own box; edge fades cue that there's more. */
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border-block: 2px solid var(--ink);
+  border-radius: 2px;
+}
+
+.scroller:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 4px;
+}
+
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  /* 31 cells (receipt day + 30) fit 1200px; narrower screens scroll. */
+  grid-auto-columns: minmax(2.25rem, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1.25rem 1rem 2rem 0.75rem;
+  justify-items: center;
+  align-items: center;
+  padding-block: var(--s-1) var(--s-2);
+  border-inline-end: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell:last-child {
+  border-inline-end: 0;
+}
+
+.month {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.weekday {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: var(--t-small);
+}
+
+.marks {
+  display: flex;
+  gap: 2px;
+}
+
+.marks i {
+  inline-size: 5px;
+  block-size: 5px;
+  background: var(--seal);
+}
+
+/* Days gone: filled with ink, like crossed-off calendar days. */
+.cell[data-state="past"],
+.cell[data-state="closed"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-inline-end-color: rgb(246 244 238 / 0.18);
+}
+
+.cell[data-state="past"] .weekday,
+.cell[data-state="closed"] .weekday {
+  color: rgb(246 244 238 / 0.7);
+}
+
+/* Today: outlined, never filled, so it reads as "now" not "done". */
+.cell[data-state="today"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-weight: 600;
+}
+
+/* The day the request closed: ink, with a check under the date. */
+.cell[data-state="closed"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 4px;
+  inline-size: 10px;
+  block-size: 5px;
+  border-inline-start: 2px solid var(--paper);
+  border-block-end: 2px solid var(--paper);
+  transform: rotate(-45deg);
+}
+
+/* Days after a request closed: not needed, hatched like a cancelled stub. */
+.cell[data-state="unused"] {
+  color: var(--muted);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    rgb(20 33 43 / 0.07) 5px 6px
+  );
+}
+
+/* The deadline carries a vermilion seal. */
+.cell[data-deadline] .num {
+  background: var(--seal);
+  color: #fff;
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.legend li::before {
+  content: "";
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 2px;
+}
+
+.legend [data-key="past"]::before {
+  background: var(--ink);
+}
+
+.legend [data-key="today"]::before {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.legend [data-key="deadline"]::before {
+  border-radius: 50%;
+  background: var(--seal);
+}
+
+.legend [data-key="stage"]::before {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 0;
+  background: var(--seal);
+}

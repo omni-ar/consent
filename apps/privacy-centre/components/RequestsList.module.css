@@ -1,0 +1,145 @@
+.requests {
+  grid-area: requests;
+  padding-block-end: var(--s-16);
+  scroll-margin-block-start: var(--s-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.lede {
+  max-inline-size: 60ch;
+  margin: var(--s-2) 0 var(--s-6);
+  color: var(--muted);
+}
+
+.columns {
+  display: none;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 2px solid var(--ink);
+}
+
+.list li {
+  border-block-end: 1px solid var(--line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "type id"
+    "stage stage"
+    "clock clock";
+  gap: var(--s-1) var(--s-4);
+  padding-block: var(--s-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.row:hover .type {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.id {
+  grid-area: id;
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.type {
+  grid-area: type;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.stage {
+  grid-area: stage;
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+.clock {
+  grid-area: clock;
+  display: grid;
+  gap: var(--s-2);
+  margin-block-start: var(--s-2);
+}
+
+.status {
+  font-size: var(--t-ui);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.status[data-late] {
+  color: var(--seal-ink);
+}
+
+/* A miniature of the legal clock: one tick per day. */
+.ribbon {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  block-size: 10px;
+  max-inline-size: 20rem;
+}
+
+.ribbon i {
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.ribbon i[data-state="past"],
+.ribbon i[data-state="closed"] {
+  background: var(--ink);
+}
+
+.ribbon i[data-state="today"] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: transparent;
+}
+
+.ribbon i[data-state="unused"] {
+  background: rgb(20 33 43 / 0.06);
+}
+
+.ribbon i[data-deadline] {
+  background: var(--seal);
+}
+
+@media (min-width: 768px) {
+  .columns,
+  .row {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr) 10rem 14rem;
+    grid-template-areas: "id type stage clock";
+    column-gap: var(--s-6);
+    align-items: baseline;
+  }
+
+  .columns {
+    padding-block-end: var(--s-2);
+    font-size: var(--t-small);
+    color: var(--muted);
+  }
+
+  .clock {
+    margin: 0;
+  }
+}

@@ -1,0 +1,89 @@
+.wrap {
+  inline-size: 100%;
+  max-inline-size: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Masthead: the customer's name, then whose page this is. No logo zoo. */
+.masthead {
+  border-block-end: 1px solid var(--line);
+  padding-block: var(--s-2);
+  padding-block-start: max(var(--s-2), env(safe-area-inset-top));
+}
+
+.masthead .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.centre {
+  padding-inline-start: var(--s-3);
+  border-inline-start: 1px solid var(--line);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Two labels, each in its own script; the current one is ink and unlinked-looking. */
+.lang {
+  display: flex;
+  gap: var(--s-1);
+  font-size: var(--t-ui);
+}
+
+.lang a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--s-2);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.lang a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.lang a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.footer {
+  padding-block: var(--s-8) max(var(--s-12), env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line);
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+.footer p {
+  margin: 0;
+  max-inline-size: 68ch;
+}
+
+.footer a {
+  color: var(--ink);
+}
+
+.footer .disclaimer {
+  margin-block-start: var(--s-2);
+}

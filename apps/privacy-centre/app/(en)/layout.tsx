@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { newsreader, plexMono, plexSans } from "./fonts";
-import "./globals.css";
+import { newsreader, plexMono, plexSans } from "../fonts";
+import { LanguageTransition } from "../../components/LanguageTransition";
+import "../globals.css";
 
 export const metadata: Metadata = {
+  // Absolute base for canonical and hreflang links (launch checklist §21).
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3001"),
   title: {
     default: "Privacy Centre",
     template: "%s · Privacy Centre",
@@ -17,13 +20,17 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/** Root layout for English routes. Hindi routes have their own (app/(hi)). */
+export default function EnglishLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
       className={`${plexSans.variable} ${plexMono.variable} ${newsreader.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <LanguageTransition />
+      </body>
     </html>
   );
 }

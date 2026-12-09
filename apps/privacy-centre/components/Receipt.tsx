@@ -46,6 +46,8 @@ export function Receipt({
   printKey,
 }: Props) {
   const t = copy[locale];
+  // The duplicate-copy header is bilingual: this page's language first.
+  const other: Locale = locale === "hi" ? "en" : "hi";
   const feed = useRef<HTMLDivElement>(null);
   const printHead = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
@@ -115,7 +117,8 @@ export function Receipt({
         <div ref={feed} className={styles.feed}>
           <article className={styles.slip} aria-labelledby="receipt-title">
             <p className={styles.copyLine}>
-              {t.citizensCopy} · <span lang="hi">नागरिक प्रति</span>
+              {t.citizensCopy} ·{" "}
+              <span lang={other}>{copy[other].citizensCopy}</span>
             </p>
             <header className={styles.head}>
               <p className={styles.org} translate="no">
