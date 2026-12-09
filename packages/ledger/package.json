@@ -1,0 +1,23 @@
+{
+  "name": "@consent/ledger",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1186.0",
+    "@aws-sdk/util-dynamodb": "^3.996.10",
+    "@consent/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "vitest": "^5.1.2"
+  }
+}
