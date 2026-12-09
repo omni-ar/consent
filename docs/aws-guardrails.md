@@ -4,6 +4,26 @@ Do this **once, before anything is deployed to AWS.** Every step is done by a hu
 
 Region for everything: **Asia Pacific (Mumbai) `ap-south-1`**.
 
+## Status (9 Dec 2026)
+
+Setup is **complete**. Evidence comes from read-only CLI calls as `consent-admin` (`--profile consent-dev`), or from Arjit's console confirmation where no free read-only API exists. Nothing was created or changed to check it.
+
+| Item                   | State                                                                                                                                                                                               | Evidence                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Account plan           | **Free, ACTIVE**; USD 120 credits; **ends 6 Jun 2027**                                                                                                                                              | `aws freetier get-account-plan-state`                                                         |
+| CLI sign-in            | `aws login`, profile `consent-dev`, region `ap-south-1`, CLI 2.43.5                                                                                                                                 | `aws sts get-caller-identity` → `user/consent-admin`; `aws configure get region`              |
+| Root user              | MFA on, **no access keys**                                                                                                                                                                          | `aws iam get-account-summary` (`AccountMFAEnabled: 1`, `AccountAccessKeysPresent: 0`)         |
+| `consent-admin`        | In `Admins` (AdministratorAccess), 1 MFA device, **0 access keys**                                                                                                                                  | `iam list-groups-for-user`, `list-mfa-devices`, `list-access-keys`                            |
+| Account alias          | Set                                                                                                                                                                                                 | `iam list-account-aliases` (one alias)                                                        |
+| Budgets                | `consent-zero-spend` (alert on actual > $0.01); `consent-1-usd` (actual 50%, actual 100%, forecast 100%)                                                                                            | `budgets describe-budgets`, `describe-notifications-for-budget`                               |
+| Free Tier alerts       | On                                                                                                                                                                                                  | Arjit's console confirmation (no read-only API)                                               |
+| Cost Anomaly Detection | Configured                                                                                                                                                                                          | Arjit's console confirmation (not re-checked: Cost Explorer API calls are billed per request) |
+| Billable resources     | **None** in all 18 enabled regions: EC2, EBS, Elastic IPs, NAT gateways, load balancers, RDS, Lambda, DynamoDB, Secrets Manager, CloudFormation stacks, customer-managed KMS keys; **0** S3 buckets | read-only `describe`/`list` sweep, no permission errors                                       |
+
+**Open (optional):** the Asia Pacific (Hyderabad) `ap-south-2` opt-in region is enabled. It costs nothing, but nothing here uses it; disabling it (Account → AWS Regions → Hyderabad → Disable) removes one more place resources could be launched by mistake.
+
+**Not yet confirmed:** a calendar reminder for the plan end date (Part A, step 3).
+
 ## Why the plan looks like this
 
 AWS accounts created on the new sign-up flow start on the **Free plan**:
@@ -15,7 +35,7 @@ AWS accounts created on the new sign-up flow start on the **Free plan**:
 So this project:
 
 1. **Stays on the Free plan** for v1. The plan itself is the hardest spending cap there is.
-2. **Doesn't use AWS Organizations or Service Control Policies.** Cost traps are blocked by the Free plan, by budget alarms, and by code review (the banned list in the README).
+2. **Doesn't use AWS Organizations or Service Control Policies.** Cost traps are blocked by the Free plan, by budget alarms, and by code review (the banned list in Part G).
 3. Uses **two separate Free-plan accounts** when the demo customer arrives (Week 2): "control plane" (ours) and "demo customer" (data plane). They talk only over HTTPS, which is exactly how a real customer's account would talk to us, because real customers aren't in our organization.
 4. Signs the CLI in with **`aws login`** (short-lived credentials from your console sign-in), so **no access keys exist anywhere.**
 
@@ -28,8 +48,7 @@ Sources: [Free Tier plans](https://docs.aws.amazon.com/awsaccountbilling/latest/
 1. Sign in at https://console.aws.amazon.com with your **root** email (the email you signed up with).
 2. In the top search bar type **Billing** and open **Billing and Cost Management**.
 3. On its home page, look for the **Free plan** / **Credits remaining** panel.
-   - **You see it:** you're on the Free plan. Note the **credits remaining** and the **plan end date** (6 months after sign-up). Put a calendar reminder **2 weeks before** that date: "Decide: upgrade AWS account or tear down".
-   - **You don't see it** (older account, or already Paid): stop here and tell Claude. The cost plan needs an extra step (an Organizations service control policy) for Paid accounts.
+   - Note the **credits remaining** and the **plan end date** (for this account: 6 Jun 2027). Put a calendar reminder **2 weeks before** it (23 May 2027): "Consent AWS: tear down before the Free plan ends". This project stays on the Free plan; upgrading is never done as part of setup or a deploy, and only ever with Arjit's explicit decision.
 4. Top-right region menu: choose **Asia Pacific (Mumbai) ap-south-1**.
 
 ## Part B. Lock the root user (5 minutes)
@@ -124,9 +143,12 @@ When Week 2 starts, Claude will give the steps to create a second Free-plan acco
 
 ## Checklist
 
-- [ ] A: Free plan confirmed, end date in calendar, region set to Mumbai
-- [ ] B: root MFA on, root has no access keys
-- [ ] C: `consent-admin` user with MFA, account alias created
-- [ ] D: `consent-zero-spend` and `consent-1-usd` budgets exist
-- [ ] E: Free Tier alerts on (anomaly alerts if available)
-- [ ] F: `aws sts get-caller-identity --profile consent-dev` shows `consent-admin`
+✓ = verified by a read-only CLI call (see Status). ☑ = confirmed by Arjit in the console, no read-only API to check it.
+
+- [x] A: Free plan confirmed ✓, region set to Mumbai ✓
+- [ ] A: plan end date (6 Jun 2027) in your calendar
+- [x] B: root MFA on, root has no access keys ✓
+- [x] C: `consent-admin` user with MFA, account alias created ✓
+- [x] D: `consent-zero-spend` and `consent-1-usd` budgets exist, with alerts ✓
+- [x] E: Free Tier alerts on ☑, Cost Anomaly Detection ☑
+- [x] F: `aws sts get-caller-identity --profile consent-dev` shows `consent-admin` ✓
