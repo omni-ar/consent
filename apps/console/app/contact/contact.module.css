@@ -1,0 +1,81 @@
+.form {
+  display: grid;
+  gap: var(--s-2);
+  max-inline-size: 36rem;
+  margin-block-start: var(--s-8);
+}
+
+.form label {
+  margin-block-start: var(--s-3);
+  font-weight: 600;
+  font-size: var(--t-ui);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.form input,
+.form textarea {
+  min-block-size: 48px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid rgb(20 33 43 / 0.6);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form input[aria-invalid],
+.form textarea[aria-invalid] {
+  border-color: var(--seal-ink);
+}
+
+.error {
+  margin: 0;
+  color: var(--seal-ink);
+  font-size: var(--t-ui);
+}
+
+.trap {
+  position: absolute;
+  inset-inline-start: -10000px;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+.submit {
+  justify-self: start;
+  min-block-size: 44px;
+  margin-block-start: var(--s-6);
+  padding: 0 var(--s-6);
+  border: 1px solid var(--seal);
+  border-radius: 4px;
+  background: var(--seal);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--seal-ink);
+}
+
+.submit:disabled {
+  opacity: 0.7;
+}
+
+.sent {
+  max-inline-size: 36rem;
+  margin-block-start: var(--s-8);
+  padding: var(--s-4);
+  border-inline-start: 2px solid var(--granted);
+  background: var(--paper-2);
+}

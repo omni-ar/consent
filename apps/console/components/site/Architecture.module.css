@@ -1,0 +1,159 @@
+.figure {
+  margin: var(--s-8) 0 var(--s-6);
+  view-timeline-name: --arch;
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 960px;
+  font-family: var(--sans);
+}
+
+.boundary {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.node rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.node text {
+  font-size: 16px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.ours rect {
+  fill: #fff;
+}
+
+.wire {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.meta {
+  stroke: var(--muted);
+  stroke-dasharray: 3 5;
+}
+
+.small {
+  font-size: 13px;
+  fill: var(--muted);
+  text-anchor: middle;
+}
+
+/* At rest (no scroll-driven animation, or reduced motion): the packet sits
+   inside the boundary, the metadata dot outside it. */
+.packet {
+  fill: var(--seal);
+  transform: translate(700px, 175px);
+}
+
+.dot {
+  fill: var(--muted);
+  transform: translate(820px, 205px);
+}
+
+.caption {
+  margin-block-start: var(--s-3);
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wire {
+      stroke-dasharray: 400;
+      animation: draw linear both;
+      animation-timeline: --arch;
+      animation-range: entry 10% cover 45%;
+    }
+
+    .meta {
+      stroke-dasharray: 3 5;
+      animation: fade linear both;
+      animation-timeline: --arch;
+      animation-range: cover 30% cover 50%;
+    }
+
+    .packet {
+      animation: travel linear both;
+      animation-timeline: --arch;
+      animation-range: cover 20% cover 70%;
+    }
+
+    .dot {
+      animation: cross linear both;
+      animation-timeline: --arch;
+      animation-range: cover 55% cover 75%;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Browser → data plane → handlers → toward us → bounced back at the boundary. */
+@keyframes travel {
+  0% {
+    transform: translate(95px, 175px);
+  }
+  25% {
+    transform: translate(365px, 175px);
+  }
+  50% {
+    transform: translate(610px, 175px);
+  }
+  72% {
+    transform: translate(722px, 175px) scale(1.15, 0.85);
+  }
+  85% {
+    transform: translate(700px, 175px);
+  }
+  100% {
+    transform: translate(700px, 175px);
+  }
+}
+
+@keyframes cross {
+  from {
+    transform: translate(450px, 230px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(820px, 205px);
+  }
+}

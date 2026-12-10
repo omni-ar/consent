@@ -1,0 +1,497 @@
+/* The operator console, DESIGN.md §7.7–7.9: dense, keyboard-first, precise.
+   Hairlines, mono for ids and times, colour only for state (with words). */
+
+.notice {
+  max-inline-size: 40rem;
+  padding-block: var(--s-16);
+}
+
+.console {
+  padding-block: var(--s-4) var(--s-16);
+  font-size: var(--t-ui);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-6);
+  padding-block-end: var(--s-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.product {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+
+.product span {
+  font-family: var(--sans);
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+.counts {
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.late {
+  color: var(--seal-ink);
+}
+
+.link {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.h1 {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 600;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.h3 {
+  margin: var(--s-6) 0 var(--s-2);
+  font-size: var(--t-ui);
+  font-weight: 600;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---- Vital signs --------------------------------------------------------- */
+
+.vitals {
+  margin-block: var(--s-6);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #0f1418;
+  color: #e8ecef;
+}
+
+.vitals .h2 {
+  color: #e8ecef;
+}
+
+.vitals .link {
+  color: #e8ecef;
+}
+
+.vitals .muted {
+  margin: var(--s-1) 0 0;
+  color: #9aa5ad;
+  font-size: var(--t-small);
+}
+
+.vitalsHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.monitor {
+  position: relative;
+  overflow: hidden;
+  margin-block: var(--s-2);
+  border-radius: 2px;
+  background: #0f1418;
+}
+
+.ecg {
+  display: block;
+  inline-size: 100%;
+  block-size: 96px;
+  filter: brightness(1.35);
+}
+
+.sweep {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: rgb(232 236 239 / 0.6);
+  transform: translateX(-4px);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: #5fb884;
+}
+
+.vitals[data-state="degraded"] .dot {
+  background: #d9a040;
+}
+
+.vitals[data-state="down"] .dot,
+.vitals[data-state="missing"] .dot {
+  background: #e0664b;
+}
+
+/* ---- Case board ---------------------------------------------------------- */
+
+.boardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block-end: var(--s-3);
+}
+
+.filter input {
+  inline-size: min(100%, 24rem);
+  min-block-size: 40px;
+  padding: 0 var(--s-3);
+  border: 1px solid rgb(20 33 43 / 0.6);
+  border-radius: 2px;
+  background: #fff;
+  font: inherit;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border-block-start: 2px solid var(--ink);
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 40rem;
+  border-collapse: collapse;
+}
+
+.table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  background: var(--paper);
+  border-block-end: 1px solid var(--line);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--muted);
+  text-align: start;
+}
+
+.row td {
+  block-size: 36px;
+  padding: 0 var(--s-3) 0 0;
+  border-block-end: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover,
+.row[aria-selected="true"] {
+  background: var(--paper-2);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: -2px;
+}
+
+/* Deadline heat: paper → amber → vermilion, the number always printed. */
+.heat {
+  display: inline-block;
+  padding: 1px var(--s-2);
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.heat[data-heat="calm"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.heat[data-heat="warm"] {
+  background: var(--warning);
+  color: #fff;
+}
+
+.heat[data-heat="hot"] {
+  background: var(--seal);
+  color: #fff;
+}
+
+.heat[data-heat="done"] {
+  color: var(--neutral-ink);
+}
+
+.empty,
+.keys {
+  margin: var(--s-3) 0 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+/* ---- Evidence drawer ----------------------------------------------------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(20 33 43 / 0.3);
+}
+
+.drawer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(100%, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-4) var(--s-6) max(var(--s-8), env(safe-area-inset-bottom));
+  border-radius: 6px 0 0 6px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(20 33 43 / 0.14);
+  font-size: var(--t-ui);
+  animation: slide var(--dur-base) var(--ease-in-out);
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .drawer {
+    inline-size: 100%;
+    border-radius: 0;
+  }
+}
+
+.drawerHead {
+  position: sticky;
+  inset-block-start: calc(-1 * var(--s-4));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-2);
+  background: var(--paper);
+  border-block-end: 1px solid var(--line);
+}
+
+.close {
+  min-block-size: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--s-1) var(--s-3);
+  margin: var(--s-4) 0 0;
+}
+
+.facts > div {
+  display: contents;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.stages,
+.items {
+  margin: 0;
+  padding-inline-start: var(--s-6);
+}
+
+.stages li,
+.items li {
+  padding-block: 2px;
+}
+
+.mini {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.mini th,
+.mini td {
+  padding: var(--s-1) var(--s-2) var(--s-1) 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+}
+
+.mini th {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.status[data-status="ok"] {
+  color: var(--granted-ink);
+  font-weight: 600;
+}
+
+.status[data-status="wait"] {
+  color: var(--warning-ink);
+}
+
+.status[data-status="bad"] {
+  color: var(--seal-ink);
+  font-weight: 600;
+}
+
+.kept {
+  color: var(--warning-ink);
+}
+
+.ok {
+  color: var(--granted-ink);
+}
+
+.bad {
+  color: var(--seal-ink);
+}
+
+.drawerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-block-start: var(--s-8);
+}
+
+.primary,
+.secondary {
+  min-block-size: 44px;
+  padding: 0 var(--s-4);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary {
+  border: 1px solid var(--seal);
+  background: var(--seal);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--seal-ink);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+  background: transparent;
+}
+
+/* ---- Sign-in ------------------------------------------------------------- */
+
+.signIn {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.signIn label {
+  font-weight: 600;
+}
+
+.signIn input {
+  min-block-size: 48px;
+  padding: 0 var(--s-3);
+  border: 1px solid rgb(20 33 43 / 0.6);
+  border-radius: 2px;
+  background: #fff;
+  font: inherit;
+}
+
+.signIn button {
+  justify-self: start;
+  min-block-size: 44px;
+  margin-block-start: var(--s-3);
+  padding: 0 var(--s-6);
+  border: 1px solid var(--seal);
+  border-radius: 4px;
+  background: var(--seal);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.code {
+  font-family: var(--mono);
+  font-size: 1.375rem;
+  letter-spacing: 0.3em;
+  inline-size: 11ch;
+}
+
+.error {
+  margin: 0;
+  color: var(--seal-ink);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-ui);
+}
+
+/* Printing a case prints the drawer only (the "PDF" of journey.md §6.5). */
+@media print {
+  .console > :not(.scrim) {
+    display: none;
+  }
+  .scrim {
+    position: static;
+    background: none;
+  }
+  .drawer {
+    position: static;
+    inline-size: auto;
+    box-shadow: none;
+  }
+  .drawer button {
+    display: none;
+  }
+}

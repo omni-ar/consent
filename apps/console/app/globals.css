@@ -1,0 +1,32 @@
+/* The console app's own rules. Tokens and shared base styles come from
+   @consent/design (tokens.css, base.css), imported by the root layout. */
+
+.prose {
+  max-inline-size: 68ch;
+}
+
+.prose h1 {
+  margin: var(--s-8) 0 var(--s-4);
+  font-family: var(--serif);
+  font-size: var(--t-h1);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.prose h2 {
+  margin: var(--s-12) 0 var(--s-3);
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.prose p,
+.prose li {
+  line-height: 1.65;
+}
+
+.prose .meta {
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  color: var(--muted);
+}

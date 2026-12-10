@@ -1,0 +1,151 @@
+.hero {
+  padding-block: var(--s-16) var(--s-12);
+}
+
+.title {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  font-weight: inherit;
+}
+
+.kicker {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--seal-ink);
+}
+
+.statement {
+  max-inline-size: 20ch;
+  font-family: var(--serif);
+  font-size: var(--t-display);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-inline-size: 58ch;
+  margin: var(--s-6) 0 0;
+  font-size: 1.1875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-8) 0 0;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0 var(--s-6);
+  border-radius: 4px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--seal);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--seal-ink);
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+}
+
+.secondary:hover {
+  background: var(--paper-2);
+}
+
+.section {
+  padding-block: var(--s-16) 0;
+  scroll-margin-block-start: var(--s-6);
+}
+
+.h2 {
+  margin: 0;
+  padding-block-end: var(--s-3);
+  border-block-end: 2px solid var(--ink);
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.steps {
+  display: grid;
+  gap: var(--s-6);
+  max-inline-size: 68ch;
+  margin: 0;
+  padding-inline-start: var(--s-6);
+}
+
+.steps li::marker {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin-block-start: var(--s-6);
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 4px;
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 40rem;
+  border-collapse: collapse;
+  font-size: var(--t-ui);
+}
+
+.table th,
+.table td {
+  padding: var(--s-3) var(--s-4) var(--s-3) 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.table tbody th {
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.verify {
+  color: var(--warning-ink);
+}
+
+.note {
+  max-inline-size: 64ch;
+  margin: var(--s-4) 0 0;
+  font-size: var(--t-ui);
+  color: var(--muted);
+}
+
+.isnt {
+  display: grid;
+  gap: var(--s-3);
+  max-inline-size: 68ch;
+  margin: var(--s-6) 0 0;
+  padding-inline-start: var(--s-6);
+}
