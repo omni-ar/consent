@@ -16,7 +16,8 @@
     "dev:infra": "node scripts/dev-infra.mjs up",
     "dev:infra:down": "node scripts/dev-infra.mjs down",
     "dev:infra:status": "node scripts/dev-infra.mjs status",
-    "sim": "pnpm --filter @consent/sim run sim"
+    "sim": "pnpm --filter @consent/sim run sim",
+    "e2e": "pnpm --filter @consent/e2e e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

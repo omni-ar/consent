@@ -3,6 +3,7 @@ packages:
   - packages/*
   - infra
   - sim
+  - e2e
 # Install scripts stay off unless a package truly needs one. esbuild works
 # without its postinstall (it ships prebuilt platform packages).
 allowBuilds:
