@@ -1,11 +1,13 @@
 import type {
   EvidenceSubmission,
+  Heartbeat,
   HandlerConfig,
   RightsRequest,
   StageEvent,
 } from "@consent/contracts";
 import type {
   HandlerRegistry,
+  HealthStore,
   Mailer,
   OtpRecord,
   OtpStore,
@@ -68,6 +70,11 @@ export class MemoryRequestStore implements RequestStore {
       .filter((r) => r.tenantId === t && r.principalId === p)
       .map((r) => structuredClone(r));
   }
+  async listAll(t: string) {
+    return [...this.requests.values()]
+      .filter((r) => r.tenantId === t)
+      .map((r) => structuredClone(r));
+  }
   async addStage(t: string, id: string, stage: StageEvent) {
     const r = this.requests.get(`${t}:${id}`);
     if (!r) throw new Error(`no request ${id}`);
@@ -105,6 +112,19 @@ export class MemoryRequestStore implements RequestStore {
   }
   async getReceipt(t: string, id: string) {
     return this.receipts.get(`${t}:${id}`) ?? null;
+  }
+}
+
+export class MemoryHealthStore implements HealthStore {
+  readonly records: Heartbeat[] = [];
+  async put(h: Heartbeat) {
+    this.records.push(structuredClone(h));
+  }
+  async recent(t: string, limit: number) {
+    return this.records
+      .filter((h) => h.tenantId === t)
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, limit);
   }
 }
 

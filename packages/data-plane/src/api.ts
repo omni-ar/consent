@@ -18,6 +18,8 @@ import {
   isPlausibleEmail,
   issueSession,
   newOtp,
+  normaliseEmail,
+  operatorIdFor,
   otpHash,
   principalIdFor,
   readSession,
@@ -36,16 +38,25 @@ const Email = z.string().max(254).refine(isPlausibleEmail);
 export function createApi(d: Deps): Router {
   const router = new Router(d.allowedOrigins, d.corsInFunction ?? true);
 
-  const session = (req: Request): Session => {
-    const s = readSession(
-      d.secrets.sessionKey,
-      bearer(req.headers),
-      d.tenantId,
-      d.now().getTime(),
-    );
-    if (!s) throw new HttpError(401, "unauthorised");
-    return s;
-  };
+  const sessionAs =
+    (role: Session["role"]) =>
+    (req: Request): Session => {
+      const s = readSession(
+        d.secrets.sessionKey,
+        bearer(req.headers),
+        d.tenantId,
+        d.now().getTime(),
+      );
+      // A citizen token never opens the console, and an operator token never
+      // reads a citizen's own pages.
+      if (!s || s.role !== role) throw new HttpError(401, "unauthorised");
+      return s;
+    };
+  const session = sessionAs("citizen");
+  const operator = sessionAs("operator");
+  const operators = new Set(
+    d.operatorEmails.map((e) => e.trim().toLowerCase()).filter(Boolean),
+  );
 
   const purposeIds = new Set(d.notice.purposes.map((p) => p.id));
   const appendConsent = async (
@@ -76,9 +87,18 @@ export function createApi(d: Deps): Router {
 
   // ---- Citizen sign-in by emailed code -----------------------------------
 
-  router.on("POST", "/v1/auth/start", async (req) => {
+  const startCode = async (req: Request, forOperator: boolean) => {
     const { email } = parseBody(z.object({ email: Email }), req.rawBody);
-    const h = emailHash(d.secrets.emailPepper, d.tenantId, email);
+    // Operators: only allow-listed emails get a code, but the answer is the
+    // same either way, so the endpoint can't be used to find operators.
+    if (forOperator && !operators.has(normaliseEmail(email))) {
+      return { status: 202, body: { sent: true } };
+    }
+    return sendCode(email, forOperator);
+  };
+
+  const sendCode = async (email: string, forOperator: boolean) => {
+    const h = emailHash(d.secrets.emailPepper, scope(forOperator), email);
     const now = d.now().getTime();
     const window = Math.floor(now / OTP_SEND_WINDOW_MS) * OTP_SEND_WINDOW_MS;
     if ((await d.otp.countSend(h, window)) > OTP_MAX_SENDS) {
@@ -92,19 +112,24 @@ export function createApi(d: Deps): Router {
     });
     await d.mailer.send(
       email,
-      `Your ${d.notice.fiduciary.name} Privacy Centre code`,
+      forOperator
+        ? `Your ${d.notice.fiduciary.name} Consent console code`
+        : `Your ${d.notice.fiduciary.name} Privacy Centre code`,
       `Your code is ${code}. It works for 10 minutes. If you didn't ask for it, ignore this email.`,
     );
     // Same answer whether or not we've seen this email before.
     return { status: 202, body: { sent: true } };
-  });
+  };
 
-  router.on("POST", "/v1/auth/verify", async (req) => {
+  const verifyCode = async (req: Request, forOperator: boolean) => {
     const { email, code } = parseBody(
       z.object({ email: Email, code: z.string().regex(/^\d{6}$/) }),
       req.rawBody,
     );
-    const h = emailHash(d.secrets.emailPepper, d.tenantId, email);
+    if (forOperator && !operators.has(normaliseEmail(email))) {
+      throw new HttpError(401, "invalid_code");
+    }
+    const h = emailHash(d.secrets.emailPepper, scope(forOperator), email);
     const rec = await d.otp.get(h);
     const now = d.now().getTime();
     if (!rec || rec.expiresAt <= now || rec.attempts >= OTP_MAX_ATTEMPTS) {
@@ -116,11 +141,9 @@ export function createApi(d: Deps): Router {
       throw new HttpError(401, "invalid_code");
     }
     await d.otp.delete(h); // single use
-    const principalId = principalIdFor(
-      d.secrets.emailPepper,
-      d.tenantId,
-      email,
-    );
+    const principalId = forOperator
+      ? operatorIdFor(d.secrets.emailPepper, d.tenantId, email)
+      : principalIdFor(d.secrets.emailPepper, d.tenantId, email);
     const exp = now + SESSION_TTL_MS;
     return {
       status: 200,
@@ -128,13 +151,24 @@ export function createApi(d: Deps): Router {
         token: issueSession(d.secrets.sessionKey, {
           tenantId: d.tenantId,
           principalId,
+          role: forOperator ? "operator" : "citizen",
           exp,
         }),
         principalId,
         expiresAt: new Date(exp).toISOString(),
       },
     };
-  });
+  };
+
+  /** Codes are scoped, so a citizen code can never sign an operator in. */
+  const scope = (forOperator: boolean) =>
+    forOperator ? `${d.tenantId}|operator` : d.tenantId;
+
+  router
+    .on("POST", "/v1/auth/start", (req) => startCode(req, false))
+    .on("POST", "/v1/auth/verify", (req) => verifyCode(req, false))
+    .on("POST", "/v1/ops/auth/start", (req) => startCode(req, true))
+    .on("POST", "/v1/ops/auth/verify", (req) => verifyCode(req, true));
 
   // ---- The citizen's own data --------------------------------------------
 
@@ -330,6 +364,63 @@ export function createApi(d: Deps): Router {
       throw e;
     }
     return { status: 202, body: { accepted: true } };
+  });
+
+  // ---- The customer's operators (console) --------------------------------
+
+  router.on("GET", "/v1/ops/requests", async (req) => {
+    operator(req);
+    return {
+      status: 200,
+      body: { requests: await d.requests.listAll(d.tenantId) },
+    };
+  });
+
+  const caseFile = async (requestId: string) => {
+    const request = await d.requests.get(d.tenantId, requestId);
+    if (!request) throw new HttpError(404, "not_found");
+    return {
+      request,
+      evidence: await d.requests.listEvidence(d.tenantId, requestId),
+      receipt: await d.requests.getReceipt(d.tenantId, requestId),
+      handlers: (await d.handlers.list(d.tenantId)).map((h) => ({
+        handlerId: h.handlerId,
+        categories: h.categories,
+      })),
+    };
+  };
+
+  router.on("GET", "/v1/ops/requests/:requestId", async (req) => {
+    operator(req);
+    return { status: 200, body: await caseFile(req.params.requestId!) };
+  });
+
+  /** The audit export (journey.md §6.5): everything needed to show compliance, verifiable offline. */
+  router.on("GET", "/v1/ops/requests/:requestId/export", async (req) => {
+    operator(req);
+    const file = await caseFile(req.params.requestId!);
+    return {
+      status: 200,
+      body: {
+        kind: "consent.audit-export",
+        generatedAt: d.now().toISOString(),
+        tenantId: d.tenantId,
+        fiduciary: d.notice.fiduciary.name,
+        ...file,
+        ledgerPublicKeys: await d.ledger.publicKeys(),
+        howToVerify:
+          "The receipt's digest is SHA-256 of the canonical JSON (keys sorted) of the receipt without digest, keyId and sig; sig is Ed25519 over the digest bytes, checked with ledgerPublicKeys[keyId].",
+        notLegalAdvice: true,
+      },
+    };
+  });
+
+  router.on("GET", "/v1/ops/health", async (req) => {
+    operator(req);
+    return {
+      status: 200,
+      body: { heartbeats: await d.health.recent(d.tenantId, 72) },
+    };
   });
 
   return router;

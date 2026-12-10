@@ -3,6 +3,7 @@ import { Ed25519Signer, InMemoryLedgerStore, Ledger } from "@consent/ledger";
 import { signPayload } from "@consent/webhooks";
 import type { Event } from "./http";
 import {
+  MemoryHealthStore,
   MemoryMailer,
   MemoryOtpStore,
   MemoryRequestStore,
@@ -77,7 +78,12 @@ export async function makeDeps(start = new Date("2026-12-10T05:00:00.000Z")) {
       sessionKey: "session-key",
       emailPepper: "pepper",
       ingestSecrets: ["ingest-secret"],
+      heartbeatSecret: "heartbeat-secret",
     },
+    health: new MemoryHealthStore(),
+    operatorEmails: ["dpo@nimbus-care.example"],
+    version: "0.1.0",
+    controlPlaneUrl: "https://control.example",
     allowedOrigins: ["https://privacy.example"],
     publicUrl: "https://dp.example",
     legalDaySeconds: 86_400,

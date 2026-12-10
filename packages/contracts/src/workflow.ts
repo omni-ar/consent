@@ -72,3 +72,15 @@ export const ErasureReceipt = z.object({
   sig: z.string().min(1),
 });
 export type ErasureReceipt = z.infer<typeof ErasureReceipt>;
+
+/**
+ * A dry-run ping to a handler from the hourly self-test: proves the handler
+ * is reachable and verifies our signature, without doing any work.
+ */
+export const PingEvent = z.object({
+  type: z.literal("consent.ping"),
+  deliveryId: z.string().min(1),
+  tenantId: z.string().min(1),
+  handlerId: z.string().min(1),
+});
+export type PingEvent = z.infer<typeof PingEvent>;

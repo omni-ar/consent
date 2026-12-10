@@ -1,5 +1,6 @@
 import type {
   EvidenceSubmission,
+  Heartbeat,
   HandlerConfig,
   HandlerResult,
   Notice,
@@ -45,6 +46,8 @@ export interface RequestStore {
   create(r: RightsRequest): Promise<void>;
   get(tenantId: string, requestId: string): Promise<RightsRequest | null>;
   listFor(tenantId: string, principalId: string): Promise<RightsRequest[]>;
+  /** Every request of the tenant, for the operator console. */
+  listAll(tenantId: string): Promise<RightsRequest[]>;
   /** Appends a stage once (no-op if the request already has it). */
   addStage(
     tenantId: string,
@@ -88,6 +91,12 @@ export interface RequestStore {
   getReceipt(tenantId: string, requestId: string): Promise<unknown | null>;
 }
 
+export interface HealthStore {
+  put(h: Heartbeat): Promise<void>;
+  /** Newest first. */
+  recent(tenantId: string, limit: number): Promise<Heartbeat[]>;
+}
+
 export interface HandlerRegistry {
   list(tenantId: string): Promise<HandlerConfig[]>;
   /** Current and (during rotation) previous secret. */
@@ -102,6 +111,8 @@ export interface DataPlaneSecrets {
   emailPepper: string;
   /** Shared secrets the customer's backend signs consent ingests with. */
   ingestSecrets: string[];
+  /** Signs heartbeats to the control plane (shared with our control plane). */
+  heartbeatSecret?: string | undefined;
 }
 
 export interface Deps {
@@ -115,6 +126,13 @@ export interface Deps {
   workflow: Workflow;
   handlers: HandlerRegistry;
   secrets: DataPlaneSecrets;
+  health: HealthStore;
+  /** The customer's operators (DPO, support), allowed into the console. */
+  operatorEmails: string[];
+  /** Data-plane template version, reported in heartbeats. */
+  version: string;
+  /** Where heartbeats go (our control plane). Empty: none sent. */
+  controlPlaneUrl: string;
   /** Origins allowed to call the citizen API from a browser (CORS). */
   allowedOrigins: string[];
   /** False when the Function URL's CORS config handles it (deployed). */

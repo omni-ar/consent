@@ -24,6 +24,7 @@ import {
   Checkpoint,
   EvidenceSubmission,
   HandlerConfig,
+  Heartbeat,
   Notice,
   RightsRequest,
   type StageEvent,
@@ -33,6 +34,7 @@ import { z } from "zod";
 import type {
   DataPlaneSecrets,
   HandlerRegistry,
+  HealthStore,
   Mailer,
   OtpRecord,
   OtpStore,
@@ -52,6 +54,7 @@ import type {
  *   receipt        T#t / RECEIPT#<id>
  *   one-time code  OTP#<emailHash> / CODE | SENDS#<window>   (ttl)
  *   notice         T#t / NOTICE#CURRENT and NOTICE#<version>   (journey.md §12)
+ *   health         T#t / HEALTH#<iso time>                    (ttl 30 days)
  */
 
 const t = (tenantId: string) => `T#${tenantId}`;
@@ -127,6 +130,28 @@ export class DynamoRequestStore implements RequestStore {
     return (r.Items ?? []).map((i) =>
       RightsRequest.parse(JSON.parse(String(unmarshall(i).doc))),
     );
+  }
+
+  async listAll(tenantId: string) {
+    const out: RightsRequest[] = [];
+    let start: Record<string, AttributeValue> | undefined;
+    do {
+      const r = await this.db.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :pk AND begins_with(sk, :r)",
+          ExpressionAttributeValues: marshall({
+            ":pk": t(tenantId),
+            ":r": "R#",
+          }),
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const i of r.Items ?? [])
+        out.push(RightsRequest.parse(JSON.parse(String(unmarshall(i).doc))));
+      start = r.LastEvaluatedKey;
+    } while (start);
+    return out;
   }
 
   /** Optimistic read-modify-write on `version`, retried on conflict. */
@@ -328,6 +353,46 @@ export async function loadNotice(
   return Notice.parse(JSON.parse(String(unmarshall(r.Item).doc)));
 }
 
+/** Self-test history (journey.md §12, HEALTH#ts), kept 30 days by TTL. */
+export class DynamoHealthStore implements HealthStore {
+  constructor(
+    private readonly db: DynamoDBClient,
+    private readonly table: string,
+  ) {}
+
+  async put(h: Heartbeat) {
+    await this.db.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: marshall({
+          pk: t(h.tenantId),
+          sk: `HEALTH#${h.at}`,
+          doc: JSON.stringify(h),
+          ttl: Math.floor(Date.parse(h.at) / 1000) + 30 * 86_400,
+        }),
+      }),
+    );
+  }
+
+  async recent(tenantId: string, limit: number) {
+    const r = await this.db.send(
+      new QueryCommand({
+        TableName: this.table,
+        KeyConditionExpression: "pk = :pk AND begins_with(sk, :h)",
+        ExpressionAttributeValues: marshall({
+          ":pk": t(tenantId),
+          ":h": "HEALTH#",
+        }),
+        ScanIndexForward: false,
+        Limit: limit,
+      }),
+    );
+    return (r.Items ?? []).map((i) =>
+      Heartbeat.parse(JSON.parse(String(unmarshall(i).doc))),
+    );
+  }
+}
+
 export class DynamoOtpStore implements OtpStore {
   constructor(
     private readonly db: DynamoDBClient,
@@ -426,6 +491,8 @@ export const SecretsBundle = z.object({
   emailPepper: z.string().min(32),
   ingestSecrets: z.array(z.string().min(32)).min(1),
   handlerSecrets: z.record(z.string(), z.array(z.string().min(32)).min(1)),
+  /** Signs heartbeats to our control plane; we hold the same secret. */
+  heartbeatSecret: z.string().min(32).optional(),
 });
 export type SecretsBundle = z.infer<typeof SecretsBundle>;
 
@@ -446,6 +513,7 @@ export function secretsFrom(bundle: SecretsBundle): DataPlaneSecrets {
     sessionKey: bundle.sessionKey,
     emailPepper: bundle.emailPepper,
     ingestSecrets: bundle.ingestSecrets,
+    heartbeatSecret: bundle.heartbeatSecret,
   };
 }
 

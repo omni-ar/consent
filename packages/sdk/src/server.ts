@@ -2,6 +2,7 @@ import {
   ConsentEvent,
   EvidenceSubmission,
   Notice,
+  PingEvent,
   WebhookEvent,
   type ConsentAction,
 } from "@consent/contracts";
@@ -133,12 +134,17 @@ export class ConsentServer {
       verify(
         rawBody: string,
         header: string | null | undefined,
-      ): WebhookEvent & { duplicate: boolean } {
+      ): (WebhookEvent | PingEvent) & { duplicate: boolean } {
         const v = verifyPayload(opts.secrets, rawBody, header, {
           nowSeconds: Math.floor(now().getTime() / 1000),
         });
         if (!v.ok) throw new ConsentApiError(401, v.reason);
-        const event = WebhookEvent.parse(JSON.parse(rawBody));
+        const raw = JSON.parse(rawBody) as { type?: string };
+        // The hourly self-test sends a dry-run ping: reply 200, do no work.
+        const event =
+          raw.type === "consent.ping"
+            ? PingEvent.parse(raw)
+            : WebhookEvent.parse(raw);
         return { ...event, duplicate: !seen.firstTime(event.deliveryId) };
       },
     };

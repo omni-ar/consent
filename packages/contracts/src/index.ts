@@ -5,3 +5,4 @@ export * from "./rights";
 export * from "./text";
 export * from "./checkpoint";
 export * from "./workflow";
+export * from "./health";

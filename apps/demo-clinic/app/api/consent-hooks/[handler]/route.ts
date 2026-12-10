@@ -29,16 +29,24 @@ export async function POST(
   }
 
   const how = behaviour(handler);
+  // The data plane's hourly self-test: reachable, signature checked, no work.
+  // A handler switched to failing fails its pings too, so the monitor shows it.
+  if (hook.type === "consent.ping") {
+    return how.fail
+      ? Response.json({ error: "handler_unavailable" }, { status: 503 })
+      : Response.json({ ok: true }, { status: 200 });
+  }
+  const webhook = hook;
   if (how.fail)
     return Response.json({ error: "handler_unavailable" }, { status: 503 });
-  if (hook.duplicate)
+  if (webhook.duplicate)
     return Response.json({ accepted: true, duplicate: true }, { status: 202 });
 
   after(async () => {
     await new Promise((r) => setTimeout(r, how.delayMs));
     // …the real work happens here, in Nimbus Care's own databases…
     await server.submitEvidence(
-      hook,
+      webhook,
       secrets[0]!,
       evidenceFor(handler, new Date()),
     );

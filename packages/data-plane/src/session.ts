@@ -43,6 +43,18 @@ export function emailHash(
   );
 }
 
+/** An operator's pseudonymous id: same scheme, a different prefix and domain. */
+export function operatorIdFor(
+  pepper: string,
+  tenantId: string,
+  email: string,
+): string {
+  return principalIdFor(pepper, `${tenantId}|operator`, email).replace(
+    /^p_/,
+    "op_",
+  );
+}
+
 export function principalIdFor(
   pepper: string,
   tenantId: string,
@@ -72,9 +84,13 @@ export function sameHex(a: string, b: string): boolean {
   return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
 }
 
+export type Role = "citizen" | "operator";
+
 export interface Session {
   tenantId: string;
   principalId: string;
+  /** Citizens see their own data; operators see the tenant's cases. Never both. */
+  role: Role;
   /** Expiry, ms since epoch. */
   exp: number;
 }
@@ -112,7 +128,8 @@ export function readSession(
     typeof s.exp !== "number" ||
     s.exp <= nowMs ||
     s.tenantId !== tenantId ||
-    typeof s.principalId !== "string"
+    typeof s.principalId !== "string" ||
+    (s.role !== "citizen" && s.role !== "operator")
   ) {
     return null;
   }

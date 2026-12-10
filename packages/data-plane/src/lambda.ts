@@ -16,6 +16,7 @@ import { createApi } from "./api";
 import {
   BundleHandlerRegistry,
   DisabledMailer,
+  DynamoHealthStore,
   DynamoOtpStore,
   DynamoRequestStore,
   SecretsBundle,
@@ -28,6 +29,7 @@ import {
   writeCheckpoint,
 } from "./aws";
 import type { Event, Result } from "./http";
+import { runSelfTest } from "./selftest";
 import { runTask, type TaskDeps } from "./tasks";
 
 /**
@@ -46,6 +48,10 @@ const Env = z.object({
   STATE_MACHINE_ARN: z.string().default(""),
   CHECKPOINT_BUCKET: z.string().default(""),
   OPERATOR_EMAIL: z.string().default("operator@example.invalid"),
+  /** Comma-separated: who may sign in to the console. */
+  OPERATOR_EMAILS: z.string().default(""),
+  CONTROL_PLANE_URL: z.string().default(""),
+  DATA_PLANE_VERSION: z.string().default("0.1.0"),
   MAIL_FROM: z.string().default("privacy@example.invalid"),
   SMTP_HOST: z.string().default(""),
   SMTP_PORT: z.coerce.number().int().default(1025),
@@ -76,6 +82,12 @@ function build(): Promise<TaskDeps> {
       signer,
       requests: new DynamoRequestStore(db, env.TABLE_NAME),
       otp: new DynamoOtpStore(db, env.TABLE_NAME),
+      health: new DynamoHealthStore(db, env.TABLE_NAME),
+      operatorEmails: env.OPERATOR_EMAILS.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      version: env.DATA_PLANE_VERSION,
+      controlPlaneUrl: env.CONTROL_PLANE_URL,
       mailer: env.SMTP_HOST
         ? new SmtpMailer(env.SMTP_HOST, env.SMTP_PORT, env.MAIL_FROM)
         : new DisabledMailer(),
@@ -115,6 +127,11 @@ export async function api(event: Event): Promise<Result> {
 /** Step Functions tasks for the erasure workflow. */
 export async function tasks(event: unknown): Promise<unknown> {
   return runTask(await build(), event);
+}
+
+/** EventBridge Scheduler, hourly: the self-test and heartbeat. */
+export async function selftest(): Promise<unknown> {
+  return runSelfTest(await build());
 }
 
 /** EventBridge Scheduler: a signed checkpoint into the Object Lock bucket. */
@@ -239,6 +256,8 @@ async function keygen(event: KeysEvent) {
     };
   }
   // New handlers get a secret; existing secrets are never replaced here.
+  // Heartbeats to the control plane (added after first release: fill it in for older bundles).
+  bundle.heartbeatSecret ??= newWebhookSecret();
   for (const h of p.HandlerIds)
     bundle.handlerSecrets[h] ??= [newWebhookSecret()];
   await ssm.send(
