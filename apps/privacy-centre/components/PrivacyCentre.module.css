@@ -68,3 +68,33 @@
     inset-block-start: var(--s-6);
   }
 }
+
+.signOut {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.prompt {
+  margin: 0 0 var(--s-6);
+  padding: var(--s-3) var(--s-4);
+  border-inline-start: 2px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--s-6);
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: var(--t-ui);
+  text-align: center;
+}

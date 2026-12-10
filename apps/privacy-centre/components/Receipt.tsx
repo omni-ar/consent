@@ -1,6 +1,6 @@
 "use client";
 
-import type { ChainedEvent } from "@consent/contracts";
+import type { ChainedEvent, PublicKeys } from "@consent/contracts";
 import { useEffect, useRef, useState } from "react";
 import { groupedHash, shortHash } from "../lib/fingerprint";
 import { copy, type Locale } from "../lib/i18n";
@@ -14,7 +14,7 @@ interface Props {
   purposeName: string;
   when: { date: string; time: string };
   /** Ledger public key and algorithm, written into the saved receipt. */
-  publicKey: string;
+  publicKey: PublicKeys;
   algorithm: string;
   /** Changes each time a new receipt should print; 0 shows it at rest. */
   printKey: number;
@@ -94,7 +94,8 @@ export function Receipt({
     const file = {
       receipt: event,
       purpose: purposeName,
-      ledgerPublicKey: { algorithm, spkiBase64Url: publicKey },
+      // One SPKI key (base64url), or a map of keyId → key after rotations.
+      ledgerPublicKeys: { algorithm, keys: publicKey },
       howToCheck:
         "hash = SHA-256(bytes(prevHash) || utf8(canonical JSON of the receipt without hash and sig, keys sorted)); sig = Ed25519 over the hash bytes.",
     };

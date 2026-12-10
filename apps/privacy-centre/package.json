@@ -10,11 +10,13 @@
     "typecheck": "next typegen && tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "seed": "node scripts/make-seed-events.mjs"
+    "seed": "node scripts/make-seed-events.mjs",
+    "dev:live": "node scripts/dev-live.mjs"
   },
   "dependencies": {
     "@consent/contracts": "workspace:*",
     "@consent/legal-clock": "workspace:*",
+    "@consent/sim": "workspace:*",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

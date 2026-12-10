@@ -6,9 +6,11 @@ import { sampleRequests } from "../../lib/fixtures/requests";
 import seed from "../../lib/fixtures/seed-events.json";
 import { copy, formatDate, formatWhen, type Locale } from "../../lib/i18n";
 import { requestView } from "../../lib/request-view";
+import { LIVE } from "../../lib/live";
 import { legalDaySeconds, localePath, withBrand } from "../../lib/site";
 import { Masthead, SiteFooter } from "../Chrome";
 import { PrivacyCentre } from "../PrivacyCentre";
+import { LiveRequests } from "../LiveRequests";
 import { RequestsList } from "../RequestsList";
 import { SimulatedTicker } from "../SimulatedTicker";
 import styles from "./page.module.css";
@@ -98,17 +100,21 @@ export function HomePage({ locale, now }: { locale: Locale; now: Date }) {
           initialRows={initialRows}
           initialWhen={initialWhen}
           requests={
-            <RequestsList
-              title={t.requestsTitle}
-              lede={t.requestsLede}
-              columns={{
-                request: t.colRequest,
-                type: t.colType,
-                stage: t.colStatus,
-                clock: t.colClock,
-              }}
-              rows={rows}
-            />
+            LIVE ? (
+              <LiveRequests locale={locale} />
+            ) : (
+              <RequestsList
+                title={t.requestsTitle}
+                lede={t.requestsLede}
+                columns={{
+                  request: t.colRequest,
+                  type: t.colType,
+                  stage: t.colStatus,
+                  clock: t.colClock,
+                }}
+                rows={rows}
+              />
+            )
           }
         />
       </main>

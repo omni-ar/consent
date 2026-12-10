@@ -145,6 +145,14 @@
   text-align: end;
 }
 
+.locked {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: var(--t-ui);
+  text-align: end;
+}
+
 .state {
   display: grid;
   gap: 2px;

@@ -4,6 +4,7 @@ import {
   verifyChain,
   type ChainCheck as Result,
   type ChainedEvent,
+  type PublicKeys,
 } from "@consent/contracts";
 import { useEffect, useRef, useState } from "react";
 import { shortHash } from "../lib/fingerprint";
@@ -13,7 +14,7 @@ import styles from "./ChainCheck.module.css";
 interface Props {
   locale: Locale;
   events: readonly ChainedEvent[];
-  publicKey: string;
+  publicKey: PublicKeys;
   purposeNames: Record<string, string>;
 }
 

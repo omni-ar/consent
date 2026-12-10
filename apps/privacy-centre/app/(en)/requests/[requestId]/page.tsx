@@ -1,9 +1,12 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { findRequest, sampleRequests } from "../../../../lib/fixtures/requests";
+import { LIVE } from "../../../../lib/live";
 import { legalDaySeconds } from "../../../../lib/site";
 import {
+  LiveRequestPage,
   RequestPage,
+  liveRequestMetadata,
   requestMetadata,
 } from "../../../../components/pages/RequestPage";
 
@@ -15,11 +18,14 @@ function load(requestId: string, now: Date) {
 
 export async function generateMetadata({ params }: Props) {
   const { requestId } = await params;
+  if (LIVE) return liveRequestMetadata("en", requestId);
   return requestMetadata("en", load(requestId, new Date()));
 }
 
 export default async function Page({ params }: Props) {
   const { requestId } = await params;
+  // Live: the citizen's browser fetches it from the data plane (never via us).
+  if (LIVE) return <LiveRequestPage locale="en" requestId={requestId} />;
   await connection();
   const now = new Date();
   const request = load(requestId, now);

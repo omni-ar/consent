@@ -6,6 +6,7 @@ const config: NextConfig = {
     "@consent/contracts",
     "@consent/legal-clock",
     "@consent/sdk",
+    "@consent/sim",
   ],
   // Keep the repo free of generated agent files; our rules live in journey.md and DESIGN.md.
   agentRules: false,

@@ -18,6 +18,8 @@ interface Props {
   onChange: (purpose: Purpose, given: boolean) => void;
   /** Serial of the receipt printed for a purpose in this visit, if any. */
   printed: Record<string, string>;
+  /** Live mode, signed out: no switches, a way to sign in instead (never sample data). */
+  locked?: { href: string; label: string } | undefined;
 }
 
 /**
@@ -33,6 +35,7 @@ export function PurposeLedger({
   rows,
   onChange,
   printed,
+  locked,
 }: Props) {
   const t = copy[locale];
 
@@ -84,39 +87,49 @@ export function PurposeLedger({
                 </details>
               </div>
 
-              <div className={styles.consent}>
-                <ConsentSwitch
-                  checked={given}
-                  onCheckedChange={(next) => onChange(purpose, next)}
-                  labelledBy={headingId}
-                  describedBy={stateId}
-                />
-                <p id={stateId} className={styles.state}>
-                  <span
-                    className={given ? styles.given : styles.notGiven}
-                    data-state={given ? "given" : "not-given"}
-                  >
-                    {given ? t.given : t.notGiven}
-                  </span>
-                  {row?.when == null ? (
-                    <span className={styles.when}>{t.noChoice}</span>
-                  ) : (
-                    <span className={styles.when}>
-                      {given
-                        ? t.since(row.when.date)
-                        : t.withdrawnOn(row.when.date)}
-                      <br />
-                      {row.when.time}
-                    </span>
-                  )}
-                </p>
-                {printed[purpose.id] ? (
-                  <a className={styles.receiptLink} href="#receipt">
-                    {t.seeReceipt}{" "}
-                    <span translate="no">{t.serial(printed[purpose.id]!)}</span>
+              {locked ? (
+                <div className={styles.consent}>
+                  <a className={styles.locked} href={locked.href}>
+                    {locked.label}
                   </a>
-                ) : null}
-              </div>
+                </div>
+              ) : (
+                <div className={styles.consent}>
+                  <ConsentSwitch
+                    checked={given}
+                    onCheckedChange={(next) => onChange(purpose, next)}
+                    labelledBy={headingId}
+                    describedBy={stateId}
+                  />
+                  <p id={stateId} className={styles.state}>
+                    <span
+                      className={given ? styles.given : styles.notGiven}
+                      data-state={given ? "given" : "not-given"}
+                    >
+                      {given ? t.given : t.notGiven}
+                    </span>
+                    {row?.when == null ? (
+                      <span className={styles.when}>{t.noChoice}</span>
+                    ) : (
+                      <span className={styles.when}>
+                        {given
+                          ? t.since(row.when.date)
+                          : t.withdrawnOn(row.when.date)}
+                        <br />
+                        {row.when.time}
+                      </span>
+                    )}
+                  </p>
+                  {printed[purpose.id] ? (
+                    <a className={styles.receiptLink} href="#receipt">
+                      {t.seeReceipt}{" "}
+                      <span translate="no">
+                        {t.serial(printed[purpose.id]!)}
+                      </span>
+                    </a>
+                  ) : null}
+                </div>
+              )}
             </li>
           );
         })}

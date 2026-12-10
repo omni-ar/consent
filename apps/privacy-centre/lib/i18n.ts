@@ -160,6 +160,42 @@ export const copy = {
     notFoundBody:
       "The address may be mistyped, or the request number may belong to someone else’s account.",
     backHome: "Go to the Privacy Centre",
+
+    // Live mode: sign in by emailed code (journey.md §6.3)
+    signInTitle: "Sign in to see your choices",
+    signInLede: "We’ll email you a 6-digit code. There’s no password.",
+    emailLabel: "Email address",
+    sendCode: "Email me a code",
+    sending: "Sending…",
+    codeLabel: "6-digit code",
+    codeSent: (email: string) =>
+      `We sent a code to ${email}. It works for 10 minutes.`,
+    verifyCode: "Sign in",
+    checking: "Checking…",
+    otherEmail: "Use a different email",
+    errEmail: "Enter an email address like name@example.com.",
+    errCode: "That code didn’t work. Check it, or ask for a new one.",
+    errTooMany:
+      "Too many codes were asked for. Wait 15 minutes, then try again.",
+    errNetwork:
+      "We couldn’t reach the Privacy Centre. Check your connection and try again.",
+    signOut: "Sign out",
+    signInToChoose: "Sign in to choose",
+    signInPrompt:
+      "Sign in to see and change your choices, and to make requests.",
+    loadingChoices: "Loading your choices…",
+    noReceiptYet:
+      "Your receipts print here after you sign in and make a choice.",
+    saveFailed:
+      "That change wasn’t saved. Check your connection and try again.",
+    noRequests: "You haven’t made any requests yet.",
+    eraseAsk: "Ask us to erase your data",
+    eraseConfirmTitle: "Erase your data?",
+    eraseConfirmBody:
+      "We’ll erase what we’re allowed to. Some records, like consultation notes, may have to be kept for a time by law; your receipt will list them and when they go.",
+    eraseConfirm: "Yes, erase my data",
+    eraseCancel: "Keep my data",
+    eraseSent: (id: string) => `Request ${id} received.`,
   },
   hi: {
     skip: "सीधे अपनी पसंद पर जाएँ",
@@ -305,6 +341,37 @@ export const copy = {
     notFoundBody:
       "हो सकता है पता ग़लत लिखा गया हो, या अनुरोध क्रमांक किसी और के खाते का हो।",
     backHome: "प्राइवेसी सेंटर पर जाएँ",
+
+    signInTitle: "अपनी पसंद देखने के लिए साइन इन करें",
+    signInLede: "हम आपको 6 अंकों का कोड ईमेल करेंगे। कोई पासवर्ड नहीं है।",
+    emailLabel: "ईमेल पता",
+    sendCode: "मुझे कोड ईमेल करें",
+    sending: "भेजा जा रहा है…",
+    codeLabel: "6 अंकों का कोड",
+    codeSent: (email: string) =>
+      `हमने ${email} पर कोड भेजा है। यह 10 मिनट तक काम करेगा।`,
+    verifyCode: "साइन इन करें",
+    checking: "जाँच हो रही है…",
+    otherEmail: "दूसरा ईमेल इस्तेमाल करें",
+    errEmail: "name@example.com जैसा ईमेल पता डालें।",
+    errCode: "यह कोड काम नहीं किया। उसे जाँचें, या नया कोड मँगाएँ।",
+    errTooMany: "बहुत सारे कोड मँगाए गए। 15 मिनट रुकें, फिर कोशिश करें।",
+    errNetwork:
+      "प्राइवेसी सेंटर से संपर्क नहीं हो पाया। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+    signOut: "साइन आउट करें",
+    signInToChoose: "चुनने के लिए साइन इन करें",
+    signInPrompt: "अपनी पसंद देखने, बदलने और अनुरोध करने के लिए साइन इन करें।",
+    loadingChoices: "आपकी पसंद लोड हो रही है…",
+    noReceiptYet: "साइन इन करके कोई फ़ैसला करने पर आपकी रसीदें यहाँ प्रिंट होंगी।",
+    saveFailed: "यह बदलाव सेव नहीं हुआ। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+    noRequests: "आपने अभी तक कोई अनुरोध नहीं किया है।",
+    eraseAsk: "हमसे अपना डेटा मिटाने को कहें",
+    eraseConfirmTitle: "अपना डेटा मिटाएँ?",
+    eraseConfirmBody:
+      "हम वह सब मिटा देंगे जिसकी हमें अनुमति है। कुछ रिकॉर्ड, जैसे परामर्श के नोट्स, क़ानून के तहत कुछ समय तक रखने पड़ सकते हैं; आपकी रसीद में वे और उनके मिटने की तारीख़ लिखी होगी।",
+    eraseConfirm: "हाँ, मेरा डेटा मिटाएँ",
+    eraseCancel: "मेरा डेटा रहने दें",
+    eraseSent: (id: string) => `अनुरोध ${id} मिल गया।`,
   },
 } as const;
 
