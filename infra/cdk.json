@@ -1,0 +1,9 @@
+{
+  "app": "npx tsx bin/data-plane.ts",
+  "output": "cdk.out",
+  "context": {
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/aws-iam:minimizePolicies": true
+  },
+  "cli-telemetry": false
+}

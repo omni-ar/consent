@@ -35,6 +35,12 @@ services:
       AWS_DEFAULT_REGION: ap-south-1
       SERVICES: lambda,dynamodb,stepfunctions,scheduler,events,s3,ssm,ses,sts,iam,logs,cloudformation
       DEBUG: "0"
+      # Lambda containers use LocalStack's DNS, which doesn't know host.docker.internal.
+      # Map it to the host so functions can reach Mailpit and the demo clinic.
+      LAMBDA_DOCKER_FLAGS: "--add-host=host.docker.internal:host-gateway"
+      # LocalStack's gateway rejects browser origins it doesn't know (403) before
+      # any function sees them. Allow the Privacy Centre and the demo clinic.
+      EXTRA_CORS_ALLOWED_ORIGINS: "http://localhost:3001,http://localhost:3002"
     volumes:
       - "./.localstack:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock" # LocalStack runs Lambdas as sibling containers
