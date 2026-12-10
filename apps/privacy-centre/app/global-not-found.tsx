@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { NotFoundPage } from "../components/pages/NotFoundPage";
 import { newsreader, plexMono, plexSans } from "./fonts";
+import "@consent/design/tokens.css";
+import "@consent/design/base.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

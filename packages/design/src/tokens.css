@@ -1,0 +1,58 @@
+/* The Registry's design tokens (DESIGN.md §4 colour, §5 type, §6 space, §8
+   motion). One source for every app. Change DESIGN.md first, then this file. */
+
+:root {
+  color-scheme: light;
+
+  /* Colour (§4). Base state tokens are for fills; -ink tokens are for text. */
+  --paper: #f6f4ee;
+  --paper-2: #efece3;
+  --ink: #14212b;
+  --muted: #5b6770;
+  --line: #d9d4c7;
+  --seal: #c8442b;
+  --seal-ink: #a8361f;
+  --granted: #2e7d4f;
+  --granted-ink: #276b43;
+  --neutral: #7a8288;
+  --neutral-ink: #626a70;
+  --warning: #b7791f;
+  --warning-ink: #8a5a12;
+
+  /* Type (§5) */
+  --t-display: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem);
+  --t-h1: clamp(1.75rem, 1.3rem + 1.9vw, 3rem);
+  --t-h2: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  --t-h3: 1.125rem;
+  --t-body: 1.0625rem;
+  --t-ui: 0.9375rem;
+  --t-small: 0.8125rem;
+
+  /* Font stacks by role (§5). Hindi pages put Plex Sans Devanagari into
+     every stack (below), so Devanagari never lands on a generic fallback. */
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, Consolas, monospace;
+  --serif: var(--font-serif), Georgia, serif;
+
+  /* Space (§6), 4px base */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+  --s-32: 128px;
+
+  --page-max: 1200px;
+  --gutter: clamp(16px, 4vw, 48px);
+
+  /* Motion (§8) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-stamp: 350ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+}

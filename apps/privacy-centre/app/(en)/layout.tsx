@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { newsreader, plexMono, plexSans } from "../fonts";
 import { LanguageTransition } from "../../components/LanguageTransition";
+import "@consent/design/tokens.css";
+import "@consent/design/base.css";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -14,6 +16,9 @@ export const metadata: Metadata = {
   description:
     "See what data is used and why, give or withdraw consent for each purpose, and track your requests.",
 };
+
+// Every page renders per request: the CSP nonce (proxy.ts) must be fresh each time.
+export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
   themeColor: "#f6f4ee",

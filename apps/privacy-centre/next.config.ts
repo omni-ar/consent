@@ -2,8 +2,10 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   transpilePackages: [
     "@consent/contracts",
+    "@consent/design",
     "@consent/legal-clock",
     "@consent/sdk",
     "@consent/sim",
