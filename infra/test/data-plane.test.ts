@@ -22,6 +22,8 @@ beforeAll(() => {
     handlers: nimbusHandlers("https://clinic.example"),
     allowedOrigins: ["https://privacy.example"],
     operatorEmail: "dpo@nimbus-care.example",
+    operatorEmails: ["dpo@nimbus-care.example"],
+    controlPlaneUrl: "https://control.example",
     legalDaySeconds: 86_400,
     checkpointRetentionDays: 1,
   });
@@ -169,8 +171,9 @@ describe("security baseline", () => {
     ]);
   });
 
-  it("checkpoints hourly through EventBridge Scheduler", () => {
-    template.hasResourceProperties("AWS::Scheduler::Schedule", {
+  it("checkpoints and self-tests hourly through EventBridge Scheduler", () => {
+    template.resourceCountIs("AWS::Scheduler::Schedule", 2);
+    template.allResourcesProperties("AWS::Scheduler::Schedule", {
       ScheduleExpression: "rate(1 hour)",
     });
   });

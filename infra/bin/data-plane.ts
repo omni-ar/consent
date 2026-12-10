@@ -19,8 +19,14 @@ new DataPlaneStack(app, "ConsentDataPlane-local", {
   tenantId: notice.tenantId,
   notice,
   handlers: nimbusHandlers("http://host.docker.internal:3002"),
-  allowedOrigins: ["http://localhost:3001", "http://localhost:3002"],
+  allowedOrigins: [
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://localhost:3002",
+  ],
   operatorEmail: "dpo@nimbus-care.example",
+  operatorEmails: ["dpo@nimbus-care.example"],
+  controlPlaneUrl: "http://host.docker.internal:3000",
   legalDaySeconds:
     Number.isInteger(legalDaySeconds) && legalDaySeconds > 0
       ? legalDaySeconds

@@ -35,6 +35,10 @@ export interface DataPlaneProps extends StackProps {
   /** Browser origins allowed to call the citizen API (Privacy Centre, the customer's site). */
   allowedOrigins: string[];
   operatorEmail: string;
+  /** Who may sign in to the operator console (the customer's DPO, support). */
+  operatorEmails: string[];
+  /** Our control plane, where heartbeats go (outbound only). Empty: none. */
+  controlPlaneUrl: string;
   /** 86400 in real life; 60 for a time-compressed demo. */
   legalDaySeconds: number;
   /** SMTP for sign-in codes and escalations (Mailpit locally). Empty disables mail. */
@@ -152,6 +156,9 @@ export class DataPlaneStack extends Stack {
           ALLOWED_ORIGINS: props.allowedOrigins.join(","),
           LEGAL_DAY_SECONDS: String(props.legalDaySeconds),
           OPERATOR_EMAIL: props.operatorEmail,
+          OPERATOR_EMAILS: props.operatorEmails.join(","),
+          CONTROL_PLANE_URL: props.controlPlaneUrl,
+          DATA_PLANE_VERSION: "0.1.0",
           SMTP_HOST: props.smtp?.host ?? "",
           SMTP_PORT: String(props.smtp?.port ?? 1025),
           MAIL_FROM: props.smtp?.from ?? "",
@@ -236,11 +243,12 @@ export class DataPlaneStack extends Stack {
     });
 
     const tasksFn = fn("Tasks", "tasks", 30, { PUBLIC_URL: apiUrl.url });
+    const selfTestFn = fn("SelfTest", "selftest", 30);
     const checkpointFn = fn("Checkpoint", "checkpoint", 30, {
       CHECKPOINT_BUCKET: checkpoints.bucketName,
     });
 
-    for (const f of [apiFn, tasksFn, checkpointFn]) {
+    for (const f of [apiFn, tasksFn, checkpointFn, selfTestFn]) {
       f.addToRolePolicy(readSecrets);
       f.addToRolePolicy(decryptViaSsm);
       f.node.addDependency(keys, noticeResource);
@@ -248,6 +256,8 @@ export class DataPlaneStack extends Stack {
     table.grantReadWriteData(apiFn);
     table.grantReadWriteData(tasksFn);
     table.grantReadData(checkpointFn);
+    // The self-test writes a synthetic consent and its own health history.
+    table.grantReadWriteData(selfTestFn);
     checkpoints.grantPut(checkpointFn);
 
     // ---- Erasure workflow ---------------------------------------------------
@@ -290,10 +300,17 @@ export class DataPlaneStack extends Stack {
       assumedBy: new iam.ServicePrincipal("scheduler.amazonaws.com"),
     });
     checkpointFn.grantInvoke(schedulerRole);
+    selfTestFn.grantInvoke(schedulerRole);
     new scheduler.CfnSchedule(this, "HourlyCheckpoint", {
       scheduleExpression: "rate(1 hour)",
       flexibleTimeWindow: { mode: "OFF" },
       target: { arn: checkpointFn.functionArn, roleArn: schedulerRole.roleArn },
+    });
+    // The heartbeat (journey.md §7): prove the data plane still works, hourly.
+    new scheduler.CfnSchedule(this, "HourlySelfTest", {
+      scheduleExpression: "rate(1 hour)",
+      flexibleTimeWindow: { mode: "OFF" },
+      target: { arn: selfTestFn.functionArn, roleArn: schedulerRole.roleArn },
     });
 
     // ---- Outputs (no secrets, ever) ----------------------------------------
