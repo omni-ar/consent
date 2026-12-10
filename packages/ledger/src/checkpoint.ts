@@ -30,7 +30,8 @@ export async function verifyCheckpoint(
     const { sig, ...unsigned } = cp;
     const key = await crypto.subtle.importKey(
       "spki",
-      base64UrlToBytes(spki),
+      // .slice() gives a plain-ArrayBuffer view, which Web Crypto's types require.
+      base64UrlToBytes(spki).slice(),
       { name: "Ed25519" },
       false,
       ["verify"],
@@ -38,7 +39,7 @@ export async function verifyCheckpoint(
     signatureOk = await crypto.subtle.verify(
       { name: "Ed25519" },
       key,
-      base64UrlToBytes(sig),
+      base64UrlToBytes(sig).slice(),
       new TextEncoder().encode(canonicalJson(unsigned)),
     );
   }

@@ -19,7 +19,10 @@ export interface Signer {
 
 /** A stable, public key id: "ed25519:" + the first 16 hex of SHA-256(SPKI). */
 export async function keyIdOf(spki: Uint8Array): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", spki));
+  // .slice(): Web Crypto's types want a view over a plain ArrayBuffer.
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", spki.slice()),
+  );
   return `ed25519:${bytesToHex(digest).slice(0, 16)}`;
 }
 
@@ -53,7 +56,7 @@ export class Ed25519Signer implements Signer {
   static async fromPkcs8(pkcs8: Uint8Array): Promise<Ed25519Signer> {
     const extractable = await crypto.subtle.importKey(
       "pkcs8",
-      pkcs8,
+      pkcs8.slice(),
       { name: "Ed25519" },
       true,
       ["sign"],
@@ -71,7 +74,7 @@ export class Ed25519Signer implements Signer {
     // Keep a non-extractable copy for signing, so the key can't be read back out.
     const privateKey = await crypto.subtle.importKey(
       "pkcs8",
-      pkcs8,
+      pkcs8.slice(),
       { name: "Ed25519" },
       false,
       ["sign"],
@@ -81,7 +84,11 @@ export class Ed25519Signer implements Signer {
 
   async sign(message: Uint8Array): Promise<Uint8Array> {
     return new Uint8Array(
-      await crypto.subtle.sign({ name: "Ed25519" }, this.privateKey, message),
+      await crypto.subtle.sign(
+        { name: "Ed25519" },
+        this.privateKey,
+        message.slice(),
+      ),
     );
   }
 
