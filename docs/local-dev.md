@@ -133,15 +133,37 @@ LocalStack.
    ```
    Open http://localhost:3001, choose **Sign in to choose**, use the same email,
    and read the code at http://localhost:8025 (Mailpit).
-5. Run the scripted stories end to end:
+5. In a third terminal, start the operator console and public site in live mode:
+   ```bash
+   pnpm --filter @consent/console dev:live
+   ```
+   Open http://localhost:3000 for the public site, and
+   http://localhost:3000/console/sign-in as the operator
+   `dpo@nimbus-care.example` (code in Mailpit). The case board shows every
+   request; Enter opens a case; "Download audit file" exports it.
+   The vital-signs monitor fills in as the hourly self-test runs. To run one
+   now:
+   ```bash
+   export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=ap-south-1
+   unset AWS_PROFILE
+   F=$(aws --endpoint-url http://localhost:4566 lambda list-functions --query "Functions[?contains(FunctionName,'SelfTest')].FunctionName" --output text)
+   aws --endpoint-url http://localhost:4566 lambda invoke --function-name "$F" /dev/null
+   ```
+6. Run the scripted stories end to end:
    ```bash
    pnpm sim erasure-partial
    pnpm sim tamper-detect
    ```
 
 **After a LocalStack restart** its state is gone: repeat step 2. Each deploy
-gets a new API URL; the clinic picks it up by itself, the Privacy Centre needs
-`dev:live` restarted.
+gets a new API URL; the clinic picks it up by itself, the Privacy Centre and
+the console need their `dev:live` restarted.
+
+**End-to-end tests** (no LocalStack needed: production builds on sample data):
+
+```bash
+pnpm e2e
+```
 
 **Demo switches for the clinic's handlers** (escalation path): start it with
 `SLOW_HANDLER=ehr SLOW_HANDLER_SECONDS=120` or `FAILING_HANDLER=ehr`.
