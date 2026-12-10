@@ -1,0 +1,133 @@
+/* Nimbus Care's own site: deliberately ordinary (DESIGN.md §2), so the
+   embedded consent experience is what stands out. System fonts, one blue. */
+:root {
+  color-scheme: light;
+  --blue: #1f5fbf;
+  --text: #1d2329;
+  --muted: #5c6670;
+  --line: #d8dde3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--text);
+  background: #f7f9fb;
+}
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin: 4px 0 8px;
+  text-wrap: balance;
+}
+.tag {
+  display: inline-block;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #fff3cd;
+  color: #6b4e00;
+  font-size: 0.8125rem;
+}
+.lede {
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+label {
+  font-weight: 600;
+}
+input[type="email"] {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #9aa5b1;
+  border-radius: 6px;
+  font: inherit;
+}
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+fieldset {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 10px;
+}
+legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  font-weight: 400;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.choice input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.why {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.error {
+  margin: 0;
+  color: #a3261a;
+  font-size: 0.9375rem;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}

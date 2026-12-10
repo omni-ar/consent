@@ -1,2 +1,10 @@
-// Browser snippet + Node server SDK. Implemented in Week 2 (journey.md §6.1).
-export type { ConsentAction, ConsentEvent } from "@consent/contracts";
+// Types shared by the browser and the server. The server SDK is at
+// "@consent/sdk/server" (it signs requests, so it never ships to a browser).
+export type {
+  ConsentAction,
+  ConsentEvent,
+  ErasedItem,
+  Notice,
+  RetainedItem,
+  WebhookEvent,
+} from "@consent/contracts";
