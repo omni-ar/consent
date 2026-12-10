@@ -100,9 +100,61 @@ curl -s http://localhost:4566/_localstack/info | grep -oE '"(edition|is_license_
 
 You should see `"edition": "pro"` and `"is_license_activated": true`.
 
+## Run the whole product locally (data plane on LocalStack)
+
+Everything below runs on your machine. Nothing touches your AWS account: every
+CDK command for LocalStack uses placeholder credentials (`test`/`test`) and no
+AWS profile, and the scenario runner refuses any data plane that isn't
+LocalStack.
+
+1. Start the local infra (needs the LocalStack token from step 2):
+   ```bash
+   pnpm dev:infra
+   ```
+2. Deploy the data plane to LocalStack (first time about 3 minutes):
+   ```bash
+   cd infra
+   export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=ap-south-1 CDK_DISABLE_CLI_TELEMETRY=true
+   unset AWS_PROFILE
+   npx cdklocal bootstrap aws://000000000000/ap-south-1
+   pnpm local:deploy
+   cd ..
+   ```
+   The last lines print `ApiUrl`, `PublicKey` and the other outputs. They are
+   also saved to `infra/cdk.out/local-outputs.json` (gitignored).
+3. Start the demo clinic (the fictional customer's site and webhook handlers):
+   ```bash
+   pnpm --filter @consent/demo-clinic dev
+   ```
+   Open http://localhost:3002 and create an account with some boxes ticked.
+4. In a second terminal, start the Privacy Centre in live mode:
+   ```bash
+   pnpm --filter @consent/privacy-centre dev:live
+   ```
+   Open http://localhost:3001, choose **Sign in to choose**, use the same email,
+   and read the code at http://localhost:8025 (Mailpit).
+5. Run the scripted stories end to end:
+   ```bash
+   pnpm sim erasure-partial
+   pnpm sim tamper-detect
+   ```
+
+**After a LocalStack restart** its state is gone: repeat step 2. Each deploy
+gets a new API URL; the clinic picks it up by itself, the Privacy Centre needs
+`dev:live` restarted.
+
+**Demo switches for the clinic's handlers** (escalation path): start it with
+`SLOW_HANDLER=ehr SLOW_HANDLER_SECONDS=120` or `FAILING_HANDLER=ehr`.
+
+**Without a data plane**, `pnpm --filter @consent/privacy-centre dev` runs the
+prototype on sample data (no sign-in).
+
 ## Troubleshooting
 
 - **"Docker is not running"**: do step 1.
 - **Port already in use (8100, 8025, 4566)**: find the process with `netstat -ano | grep :8100`, then stop it or change the left-hand port in `docker-compose.yml`.
 - **LocalStack exits right after starting**: the token is missing or invalid, or no licence is assigned. Check steps 2.4 and 3, then run `docker compose --profile aws logs localstack`.
 - **Licence NOT active**: assign the AWS licence on the Auth Tokens page (step 2.4).
+- **The data plane answers 403 to the browser**: LocalStack's gateway only lets known browser origins through. `docker-compose.yml` allows `http://localhost:3001` and `:3002` (`EXTRA_CORS_ALLOWED_ORIGINS`); recreate the container after changing it (`pnpm dev:infra`).
+- **Sign-in codes never arrive**: LocalStack's Lambda containers reach Mailpit through `host.docker.internal`, mapped by `LAMBDA_DOCKER_FLAGS` in `docker-compose.yml`.
+- **Functions time out on first call**: the first cold start pulls a runtime image; try again after a minute.
